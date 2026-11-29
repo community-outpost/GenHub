@@ -188,17 +188,29 @@ public class GameProfileLibraryDetailsTests
     }
 
     /// <summary>
-    /// Verifies that unspecified-kind timestamps loaded from disk are treated as UTC.
+    /// Verifies that UTC and unspecified-kind timestamps convert into the target zone, crossing midnight.
+    /// </summary>
+    /// <param name="kind">The kind the saved timestamp carries.</param>
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void FormatLastPlayed_ConvertsUtcAndUnspecifiedIntoTargetZone(DateTimeKind kind)
+    {
+        var plusTen = TimeZoneInfo.CreateCustomTimeZone("UTC+10", TimeSpan.FromHours(10), "UTC+10", "UTC+10");
+        var timestamp = new DateTime(2026, 11, 28, 23, 30, 0, kind);
+
+        Assert.Equal("11/29/2026", GameProfileItemViewModel.FormatLastPlayed(timestamp, plusTen, CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// Verifies that a local-kind timestamp keeps its date in the local zone.
     /// </summary>
     [Fact]
-    public void LibraryLastPlayed_TreatsUnspecifiedKindAsUtc()
+    public void FormatLastPlayed_KeepsLocalKindDate()
     {
-        var profile = CreateProfile(string.Empty, string.Empty);
-        profile.LastPlayedAt = new DateTime(2026, 11, 28, 23, 30, 0, DateTimeKind.Unspecified);
-        var item = CreateItem(profile);
+        var timestamp = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Local);
 
-        var expected = new DateTime(2026, 11, 28, 23, 30, 0, DateTimeKind.Utc).ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
-        Assert.Equal(expected, item.LibraryLastPlayed);
+        Assert.Equal("11/28/2026", GameProfileItemViewModel.FormatLastPlayed(timestamp, TimeZoneInfo.Local, CultureInfo.InvariantCulture));
     }
 
     private static GameProfile CreateProfile(string description, string arguments)
