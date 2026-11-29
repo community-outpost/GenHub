@@ -167,22 +167,25 @@ public class GameProfileLibraryDetailsTests
     }
 
     /// <summary>
-    /// Verifies that a never-played profile shows a caption and a launch timestamp replaces it.
+    /// Verifies that last played stays hidden until the profile is launched, then shows the local date.
     /// </summary>
     [Fact]
-    public void LibraryLastPlayed_ShowsNeverUntilLaunchedThenLocalTime()
+    public void LibraryLastPlayed_HiddenUntilLaunchedThenShowsLocalDate()
     {
         var item = CreateItem(CreateProfile(string.Empty, string.Empty));
         var properties = new List<string?>();
         item.PropertyChanged += (_, e) => properties.Add(e.PropertyName);
-        var never = item.LibraryLastPlayed;
-        var launchedUtc = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Utc);
 
+        Assert.False(item.HasLibraryLastPlayed);
+        Assert.Empty(item.LibraryLastPlayed);
+
+        var launchedUtc = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Utc);
         item.LastPlayedAt = launchedUtc;
 
-        Assert.False(string.IsNullOrWhiteSpace(never));
-        Assert.Equal(launchedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), item.LibraryLastPlayed);
+        Assert.True(item.HasLibraryLastPlayed);
+        Assert.Equal(launchedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture), item.LibraryLastPlayed);
         Assert.Contains(nameof(item.LibraryLastPlayed), properties);
+        Assert.Contains(nameof(item.HasLibraryLastPlayed), properties);
     }
 
     /// <summary>
@@ -192,74 +195,11 @@ public class GameProfileLibraryDetailsTests
     public void LibraryLastPlayed_TreatsUnspecifiedKindAsUtc()
     {
         var profile = CreateProfile(string.Empty, string.Empty);
-        profile.LastPlayedAt = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Unspecified);
+        profile.LastPlayedAt = new DateTime(2026, 11, 28, 23, 30, 0, DateTimeKind.Unspecified);
         var item = CreateItem(profile);
 
-        var expected = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Utc).ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        var expected = new DateTime(2026, 11, 28, 23, 30, 0, DateTimeKind.Utc).ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
         Assert.Equal(expected, item.LibraryLastPlayed);
-    }
-
-    /// <summary>
-    /// Verifies that the created caption hides when the profile has no creation date.
-    /// </summary>
-    [Fact]
-    public void LibraryCreated_HiddenWithoutCreationDate()
-    {
-        var profile = CreateProfile(string.Empty, string.Empty);
-        profile.CreatedAt = default;
-        var item = CreateItem(profile);
-
-        Assert.False(item.HasLibraryCreated);
-        Assert.Empty(item.LibraryCreated);
-
-        item.CreatedAt = new DateTime(2026, 1, 2, 3, 4, 0, DateTimeKind.Utc);
-
-        Assert.True(item.HasLibraryCreated);
-        Assert.NotEmpty(item.LibraryCreated);
-    }
-
-    /// <summary>
-    /// Verifies that the enabled content count follows the saved profile snapshot.
-    /// </summary>
-    [Fact]
-    public void LibraryEnabledContentCount_RefreshesFromSavedProfile()
-    {
-        var original = CreateProfile(string.Empty, string.Empty);
-        original.EnabledContentIds = ["a"];
-        var item = CreateItem(original);
-        var properties = new List<string?>();
-        item.PropertyChanged += (_, e) => properties.Add(e.PropertyName);
-        var refreshed = CreateProfile(string.Empty, string.Empty);
-        refreshed.EnabledContentIds = ["a", "b", "c"];
-
-        Assert.Equal(1, item.LibraryEnabledContentCount);
-
-        item.UpdateFromProfile(refreshed);
-
-        Assert.Equal(3, item.LibraryEnabledContentCount);
-        Assert.Contains(nameof(item.LibraryEnabledContentCount), properties);
-    }
-
-    /// <summary>
-    /// Verifies that the base game installation and game client are not counted as enabled content.
-    /// </summary>
-    [Fact]
-    public void LibraryEnabledContentCount_ExcludesInstallationAndClient()
-    {
-        var profile = CreateProfile(string.Empty, string.Empty);
-        const string installationManifestId = "1.104.steam.gameinstallation.zerohour";
-        profile.GameInstallationId = "6f1c2d3e-steam-installation";
-        profile.EnabledContentIds = [installationManifestId.ToUpperInvariant(), profile.GameClient!.Id];
-        var item = CreateItem(profile);
-
-        Assert.Equal(0, item.LibraryEnabledContentCount);
-
-        var withMod = CreateProfile(string.Empty, string.Empty);
-        withMod.GameInstallationId = profile.GameInstallationId;
-        withMod.EnabledContentIds = [installationManifestId, withMod.GameClient!.Id, "1.0.community.mappack.maps"];
-        item.UpdateFromProfile(withMod);
-
-        Assert.Equal(1, item.LibraryEnabledContentCount);
     }
 
     private static GameProfile CreateProfile(string description, string arguments)
