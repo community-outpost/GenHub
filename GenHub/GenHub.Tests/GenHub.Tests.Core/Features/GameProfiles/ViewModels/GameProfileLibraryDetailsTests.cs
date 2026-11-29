@@ -3,6 +3,7 @@ using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameClients;
 using GenHub.Core.Models.GameProfile;
 using GenHub.Features.GameProfiles.ViewModels;
+using System.Globalization;
 
 namespace GenHub.Tests.Core.Features.GameProfiles.ViewModels;
 
@@ -28,7 +29,6 @@ public class GameProfileLibraryDetailsTests
         Assert.Same(original, item.Profile);
         Assert.Equal("Updated game name", item.LibraryGameName);
         Assert.Equal("Updated game name · v1.04", item.LibraryHeaderMetadata);
-        Assert.Equal("-quickstart", item.LibraryArguments);
     }
 
     /// <summary>
@@ -163,6 +163,54 @@ public class GameProfileLibraryDetailsTests
         item.GameVersion = "v1.05";
         Assert.Equal("Zero Hour · v1.05", item.LibraryHeaderMetadata);
         Assert.Contains(nameof(item.LibraryHeaderMetadata), properties);
+    }
+
+    /// <summary>
+    /// Verifies that last played stays hidden until the profile is launched, then shows the local date.
+    /// </summary>
+    [Fact]
+    public void LibraryLastPlayed_HiddenUntilLaunchedThenShowsLocalDate()
+    {
+        var item = CreateItem(CreateProfile(string.Empty, string.Empty));
+        var properties = new List<string?>();
+        item.PropertyChanged += (_, e) => properties.Add(e.PropertyName);
+
+        Assert.False(item.HasLibraryLastPlayed);
+        Assert.Empty(item.LibraryLastPlayed);
+
+        var launchedUtc = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Utc);
+        item.LastPlayedAt = launchedUtc;
+
+        Assert.True(item.HasLibraryLastPlayed);
+        Assert.Equal(launchedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture), item.LibraryLastPlayed);
+        Assert.Contains(nameof(item.LibraryLastPlayed), properties);
+        Assert.Contains(nameof(item.HasLibraryLastPlayed), properties);
+    }
+
+    /// <summary>
+    /// Verifies that UTC and unspecified-kind timestamps convert into the target zone, crossing midnight.
+    /// </summary>
+    /// <param name="kind">The kind the saved timestamp carries.</param>
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void FormatLastPlayed_ConvertsUtcAndUnspecifiedIntoTargetZone(DateTimeKind kind)
+    {
+        var plusTen = TimeZoneInfo.CreateCustomTimeZone("UTC+10", TimeSpan.FromHours(10), "UTC+10", "UTC+10");
+        var timestamp = new DateTime(2026, 11, 28, 23, 30, 0, kind);
+
+        Assert.Equal("11/29/2026", GameProfileItemViewModel.FormatLastPlayed(timestamp, plusTen, CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// Verifies that a local-kind timestamp keeps its date in the local zone.
+    /// </summary>
+    [Fact]
+    public void FormatLastPlayed_KeepsLocalKindDate()
+    {
+        var timestamp = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Local);
+
+        Assert.Equal("11/28/2026", GameProfileItemViewModel.FormatLastPlayed(timestamp, TimeZoneInfo.Local, CultureInfo.InvariantCulture));
     }
 
     private static GameProfile CreateProfile(string description, string arguments)

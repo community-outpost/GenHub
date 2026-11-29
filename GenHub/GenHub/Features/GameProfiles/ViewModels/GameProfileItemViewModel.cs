@@ -370,7 +370,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
     /// Gets or sets the command line arguments.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LibraryArguments))]
     private string? _commandLineArguments;
 
     /// <summary>
@@ -483,6 +482,8 @@ public partial class GameProfileItemViewModel : ViewModelBase
     /// Gets or sets the last played timestamp.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LibraryLastPlayed))]
+    [NotifyPropertyChangedFor(nameof(HasLibraryLastPlayed))]
     private DateTime? _lastPlayedAt;
 
     /// <summary>
