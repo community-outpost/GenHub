@@ -337,6 +337,7 @@ public class GameProfileSettingsViewModelTests
         var mockContentLoader = new Mock<IProfileContentLoader>();
         var mockManifestPool = new Mock<IContentManifestPool>();
 
+        // skipcq: CS-R1048
         var vm = new GameProfileSettingsViewModel(
             null,
             mockGameSettingsService.Object,
@@ -404,6 +405,7 @@ public class GameProfileSettingsViewModelTests
                 It.IsAny<IEnumerable<string>>()))
             .ReturnsAsync([zhItem, genItem]);
 
+        // skipcq: CS-R1048
         var vm = new GameProfileSettingsViewModel(
             null,
             mockGameSettingsService.Object,

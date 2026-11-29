@@ -611,7 +611,7 @@ public sealed class PublisherStudioDialogStagingTests : IDisposable
     [Fact]
     public void CheckingFeatured_WithAccentColor_KeepsCustomColor()
     {
-        using var vm = new AddContentDialogViewModel(_ => { })
+        using var vm = new AddContentDialogViewModel(_ => { }) // skipcq: CS-R1048
         {
             AccentColor = "#FF0000",
         };

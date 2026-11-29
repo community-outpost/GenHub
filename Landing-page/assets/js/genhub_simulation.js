@@ -1552,6 +1552,14 @@
         document.getElementById("ghReplaysTable")?.addEventListener("click", handleReplayTableClick);
     }
 
+    const replayRowActions = new Map([
+        ["launch", launchReplay],
+        ["setup", setupReplayProfile],
+        ["profile", openReplayProfileOptions],
+        ["folder", revealReplayFile],
+        ["delete", deleteReplayRow]
+    ]);
+
     /**
      * Runs the replay row action of the clicked action button.
      * @param {MouseEvent} e Click event from the replay table.
@@ -1634,14 +1642,6 @@
         updateReplaySelectedCount();
         window.showGenHubToast("Warning", "Replay Deleted", `Removed "${replay.matchName}" from local storage.`);
     }
-
-    const replayRowActions = new Map([
-        ["launch", launchReplay],
-        ["setup", setupReplayProfile],
-        ["profile", openReplayProfileOptions],
-        ["folder", revealReplayFile],
-        ["delete", deleteReplayRow]
-    ]);
 
     /**
      * Wires the replay action bar delete button.

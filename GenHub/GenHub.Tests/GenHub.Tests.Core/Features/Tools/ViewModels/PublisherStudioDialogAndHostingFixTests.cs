@@ -17,7 +17,7 @@ public class PublisherStudioDialogAndHostingFixTests
     [Fact]
     public void AddArtifactDialogViewModel_WhenToggledToUrlMode_ClearsStaleFileMetadata()
     {
-        var vm = new AddArtifactDialogViewModel(artifact => { })
+        var vm = new AddArtifactDialogViewModel(artifact => { }) // skipcq: CS-R1048
         {
             UseLocalFile = true,
             LocalFilePath = "/path/to/artifact.zip",
@@ -41,7 +41,7 @@ public class PublisherStudioDialogAndHostingFixTests
     [Fact]
     public void AddContentDialogViewModel_WhenToggledToDirectUrl_ClearsStaleFileMetadata()
     {
-        var vm = new AddContentDialogViewModel(_ => { })
+        var vm = new AddContentDialogViewModel(_ => { }) // skipcq: CS-R1048
         {
             UseDirectUrl = false,
             LocalFilePath = "/path/to/content.zip",

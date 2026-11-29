@@ -317,6 +317,8 @@ public sealed class SageMappedImageParser(ILogger<SageMappedImageParser> logger)
                     case "BOTTOM":
                         bottom = number;
                         break;
+                    default:
+                        continue;
                 }
             }
 

@@ -1347,6 +1347,8 @@ public class SampleProjectService(
                     Path.Combine(gameFilesDir, GenToolDirectoryName),
                     cancellationToken);
                 break;
+            default:
+                return;
         }
     }
 
