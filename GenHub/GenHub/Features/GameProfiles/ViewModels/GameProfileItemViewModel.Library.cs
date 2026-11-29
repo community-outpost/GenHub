@@ -1,6 +1,5 @@
 using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.GameProfiles;
-using GenHub.Core.Models.GameProfile;
 using GenHub.Infrastructure.Converters;
 using System;
 using System.Globalization;
@@ -91,20 +90,6 @@ public partial class GameProfileItemViewModel
         : GetLibraryText("GameProfiles.Library.LocalLaunch", "Local launch");
 
     /// <summary>
-    /// Gets the saved launch arguments, or a readable empty-state caption.
-    /// </summary>
-    public string LibraryArguments
-    {
-        get
-        {
-            var arguments = LibraryProfile is GameProfile profile ? profile.CommandLineArguments : CommandLineArguments;
-            return !string.IsNullOrWhiteSpace(arguments)
-                ? arguments
-                : GetLibraryText("GameProfiles.Library.NoArguments", "No extra arguments");
-        }
-    }
-
-    /// <summary>
     /// Gets the local date the profile was last launched, or an empty string when it was never played.
     /// </summary>
     public string LibraryLastPlayed => LastPlayedAt is { } lastPlayed
@@ -140,7 +125,6 @@ public partial class GameProfileItemViewModel
         OnPropertyChanged(nameof(LibraryHeaderMetadata));
         OnPropertyChanged(nameof(LibraryLaunchStatus));
         OnPropertyChanged(nameof(LibraryLaunchMethod));
-        OnPropertyChanged(nameof(LibraryArguments));
     }
 
     private static bool TitleIdentifiesGame(string profileName, string gameName)

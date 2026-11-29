@@ -29,7 +29,6 @@ public class GameProfileLibraryDetailsTests
         Assert.Same(original, item.Profile);
         Assert.Equal("Updated game name", item.LibraryGameName);
         Assert.Equal("Updated game name · v1.04", item.LibraryHeaderMetadata);
-        Assert.Equal("-quickstart", item.LibraryArguments);
     }
 
     /// <summary>

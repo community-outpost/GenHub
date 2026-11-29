@@ -370,7 +370,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
     /// Gets or sets the command line arguments.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LibraryArguments))]
     private string? _commandLineArguments;
 
     /// <summary>

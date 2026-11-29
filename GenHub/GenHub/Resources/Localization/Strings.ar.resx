@@ -18626,9 +18626,6 @@ Error: فشل: {3}
   <data name="GameProfiles.Library.LocalLaunch" xml:space="preserve">
     <value>تشغيل محلي</value>
   </data>
-  <data name="GameProfiles.Library.NoArguments" xml:space="preserve">
-    <value>لا توجد وسائط إضافية</value>
-  </data>
   <data name="GameProfiles.Library.LastPlayed" xml:space="preserve">
     <value>آخر تشغيل</value>
   </data>
