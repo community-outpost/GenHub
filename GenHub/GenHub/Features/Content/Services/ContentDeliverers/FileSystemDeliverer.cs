@@ -1,17 +1,21 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.Common;
 using GenHub.Core.Interfaces.Content;
+using GenHub.Core.Interfaces.Manifest;
+using GenHub.Core.Interfaces.Tools;
 using GenHub.Core.Models.Content;
 using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.Manifest;
 using GenHub.Core.Models.Results;
 using GenHub.Features.Manifest;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace GenHub.Features.Content.Services.ContentDeliverers;
 
@@ -19,12 +23,14 @@ namespace GenHub.Features.Content.Services.ContentDeliverers;
 /// Delivers local file system content.
 /// Pure delivery - no discovery logic.
 /// </summary>
-public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigurationProviderService configProvider, IFileHashProvider hashProvider) : IContentDeliverer
+/// <param name="logger">The logger instance.</param>
+/// <param name="configProvider">The configuration provider service.</param>
+/// <param name="manifestBuilderFactory">Factory for creating content manifest builders.</param>
+public class FileSystemDeliverer(
+    ILogger<FileSystemDeliverer> logger,
+    IConfigurationProviderService configProvider,
+    Func<IContentManifestBuilder> manifestBuilderFactory) : IContentDeliverer
 {
-    private readonly ILogger<FileSystemDeliverer> _logger = logger;
-    private readonly IConfigurationProviderService _configProvider = configProvider;
-    private readonly IFileHashProvider _hashProvider = hashProvider;
-
     /// <inheritdoc />
     public string SourceName => "Local File System Deliverer";
 
@@ -40,13 +46,13 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
     /// <inheritdoc />
     public bool CanDeliver(ContentManifest manifest)
     {
-        if (manifest?.Files == null)
+        if (manifest == null)
         {
             return false;
         }
 
-        return manifest.Files.All(f =>
-            f.SourceType == ContentSourceType.ContentAddressable);
+        var files = ManifestVariantResolver.ResolveFiles(manifest);
+        return files.Count > 0 && files.All(f => f.SourceType == ContentSourceType.ContentAddressable);
     }
 
     /// <inheritdoc />
@@ -58,11 +64,18 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
     {
         try
         {
+            if (!ManifestVariantResolver.SupportsRuntime(packageManifest))
+            {
+                return OperationResult<ContentManifest>.CreateFailure(
+                    string.Format(CultureInfo.InvariantCulture, ManifestErrorMessages.NoHostVariantForManifest, packageManifest.Id, ManifestVariantResolver.CurrentRuntimeIdentifier));
+            }
+
             var deliveredFiles = new List<ManifestFile>();
-            var totalFiles = packageManifest.Files.Count;
+            var files = ManifestVariantResolver.ResolveFiles(packageManifest);
+            var totalFiles = files.Count;
             var processedFiles = 0;
 
-            foreach (var file in packageManifest.Files)
+            foreach (var file in files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -97,59 +110,9 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
                 processedFiles++;
             }
 
-            // Use ContentManifestBuilder to create delivered manifest
-            var manifestBuilder = new ContentManifestBuilder(
-                LoggerFactory.Create(builder => { }).CreateLogger<ContentManifestBuilder>(),
-                _hashProvider,
-                null!);
+            var manifestBuilder = manifestBuilderFactory();
 
-            int manifestVersionInt;
-            if (!int.TryParse(packageManifest.Version, out manifestVersionInt))
-            {
-                _logger.LogError("Invalid manifest version format: {Version}", packageManifest.Version);
-                return OperationResult<ContentManifest>.CreateFailure("Invalid manifest version format");
-            }
-
-            manifestBuilder
-                .WithBasicInfo(packageManifest.Id, packageManifest.Name, manifestVersionInt)
-                .WithContentType(packageManifest.ContentType, packageManifest.TargetGame)
-                .WithPublisher(
-                    packageManifest.Publisher?.Name ?? string.Empty,
-                    packageManifest.Publisher?.Website ?? string.Empty,
-                    packageManifest.Publisher?.SupportUrl ?? string.Empty,
-                    packageManifest.Publisher?.ContactEmail ?? string.Empty)
-                .WithMetadata(
-                    packageManifest.Metadata?.Description ?? string.Empty,
-                    packageManifest.Metadata?.Tags,
-                    packageManifest.Metadata?.IconUrl ?? string.Empty,
-                    packageManifest.Metadata?.ScreenshotUrls,
-                    packageManifest.Metadata?.ChangelogUrl ?? string.Empty);
-
-            // Add dependencies
-            foreach (var dep in packageManifest.Dependencies)
-            {
-                manifestBuilder.AddDependency(
-                    dep.Id,
-                    dep.Name,
-                    dep.DependencyType,
-                    dep.InstallBehavior,
-                    dep.MinVersion ?? string.Empty,
-                    dep.MaxVersion ?? string.Empty,
-                    dep.CompatibleVersions,
-                    dep.IsExclusive,
-                    dep.ConflictsWith);
-            }
-
-            // Add content references
-            foreach (var reference in packageManifest.ContentReferences)
-            {
-                manifestBuilder.AddContentReference(
-                    reference.ContentId,
-                    reference.PublisherId ?? string.Empty,
-                    reference.ContentType,
-                    reference.MinVersion ?? string.Empty,
-                    reference.MaxVersion ?? string.Empty);
-            }
+            ApplyPackageMetadata(manifestBuilder, packageManifest);
 
             // Add delivered files to the manifest
             foreach (var file in deliveredFiles)
@@ -162,22 +125,19 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
                     permissions: file.Permissions);
             }
 
-            // Add required directories
-            manifestBuilder.AddRequiredDirectories(packageManifest.RequiredDirectories.ToArray());
-
-            // Add installation instructions if present
-            if (packageManifest.InstallationInstructions != null)
-            {
-                manifestBuilder.WithInstallationInstructions(packageManifest.InstallationInstructions.WorkspaceStrategy);
-            }
+            ApplyDeliveredLayout(manifestBuilder, packageManifest);
 
             var deliveredManifest = manifestBuilder.Build();
 
             return OperationResult<ContentManifest>.CreateSuccess(deliveredManifest);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to deliver local content for manifest {ManifestId}", packageManifest.Id);
+            logger.LogError(ex, "Failed to deliver local content for manifest {ManifestId}", packageManifest.Id);
             return OperationResult<ContentManifest>.CreateFailure($"Content delivery failed: {ex.Message}");
         }
     }
@@ -188,7 +148,12 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
     {
         try
         {
-            foreach (var file in manifest.Files.Where(f => f.IsRequired))
+            if (!ManifestVariantResolver.SupportsRuntime(manifest))
+            {
+                return Task.FromResult(OperationResult<bool>.CreateSuccess(false));
+            }
+
+            foreach (var file in ManifestVariantResolver.ResolveFiles(manifest).Where(f => f.IsRequired))
             {
                 var sourcePath = ResolveLocalPath(file, manifest.Id);
                 if (!File.Exists(sourcePath))
@@ -201,8 +166,79 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Validation failed for local content manifest {ManifestId}", manifest.Id);
+            logger.LogError(ex, "Validation failed for local content manifest {ManifestId}", manifest.Id);
             return Task.FromResult(OperationResult<bool>.CreateFailure($"Validation failed: {ex.Message}"));
+        }
+    }
+
+    private static void ApplyPackageMetadata(IContentManifestBuilder manifestBuilder, ContentManifest packageManifest)
+    {
+        manifestBuilder
+            .WithBasicInfo(packageManifest.Id.Value, packageManifest.Name, packageManifest.Version)
+            .WithContentType(packageManifest.ContentType, packageManifest.TargetGame)
+            .WithPublisher(
+                packageManifest.Publisher?.Name ?? string.Empty,
+                packageManifest.Publisher?.Website ?? string.Empty,
+                packageManifest.Publisher?.SupportUrl ?? string.Empty,
+                packageManifest.Publisher?.ContactEmail ?? string.Empty,
+                packageManifest.Publisher?.PublisherType ?? string.Empty)
+            .WithMetadata(
+                packageManifest.Metadata?.Description ?? string.Empty,
+                packageManifest.Metadata?.Tags,
+                packageManifest.Metadata?.IconUrl ?? string.Empty,
+                packageManifest.Metadata?.ScreenshotUrls,
+                packageManifest.Metadata?.ChangelogUrl ?? string.Empty);
+
+        // Add dependencies
+        foreach (var dep in packageManifest.Dependencies)
+        {
+            manifestBuilder.AddDependency(
+                dep.Id,
+                dep.Name,
+                dep.DependencyType,
+                dep.InstallBehavior,
+                dep.MinVersion ?? string.Empty,
+                dep.MaxVersion ?? string.Empty,
+                dep.CompatibleVersions,
+                dep.IsExclusive,
+                dep.ConflictsWith);
+        }
+
+        // Add content references
+        foreach (var reference in packageManifest.ContentReferences)
+        {
+            manifestBuilder.AddContentReference(
+                reference.ContentId,
+                reference.PublisherId ?? string.Empty,
+                reference.ContentType,
+                reference.MinVersion ?? string.Empty,
+                reference.MaxVersion ?? string.Empty);
+        }
+    }
+
+    private static void ApplyDeliveredLayout(IContentManifestBuilder manifestBuilder, ContentManifest packageManifest)
+    {
+        // The delivered manifest is flat, so it carries the declared entry point and launch
+        // relationship the launcher resolves, in place of the variant list.
+        var declaredEntryPoint = ManifestVariantResolver.GetDeclaredEntryPoint(packageManifest);
+        if (!string.IsNullOrWhiteSpace(declaredEntryPoint))
+        {
+            manifestBuilder.WithEntryPoint(declaredEntryPoint);
+        }
+
+        var launchRelationship = ManifestVariantResolver.ResolveLaunchRelationship(packageManifest);
+        if (launchRelationship is not null)
+        {
+            manifestBuilder.WithLaunchRelationship(launchRelationship.ProcessName, launchRelationship.DiscoveryTimeoutMs);
+        }
+
+        // Add required directories
+        manifestBuilder.AddRequiredDirectories([.. packageManifest.RequiredDirectories]);
+
+        // Add installation instructions if present
+        if (packageManifest.InstallationInstructions != null)
+        {
+            manifestBuilder.WithInstallationInstructions(packageManifest.InstallationInstructions);
         }
     }
 
@@ -218,7 +254,7 @@ public class FileSystemDeliverer(ILogger<FileSystemDeliverer> logger, IConfigura
     private string ResolveLocalPath(ManifestFile file, string manifestId)
     {
         // Priority: SourcePath > DownloadUrl > RelativePath
-        var basePath = _configProvider.GetWorkspacePath();
+        var basePath = configProvider.GetWorkspacePath();
         var localPath = file.SourcePath ?? file.DownloadUrl ?? file.RelativePath;
 
         if (string.IsNullOrEmpty(localPath))
