@@ -137,10 +137,9 @@ public partial class GameProfileItemViewModel
             }
 
             var clientId = profile.GameClient?.Id;
-            var installationId = profile.GameInstallationId;
             return enabledIds.Count(id =>
                 !string.Equals(id, clientId, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(id, installationId, StringComparison.OrdinalIgnoreCase));
+                && !id.Contains(ManifestConstants.GameInstallationSegment, StringComparison.OrdinalIgnoreCase));
         }
     }
 

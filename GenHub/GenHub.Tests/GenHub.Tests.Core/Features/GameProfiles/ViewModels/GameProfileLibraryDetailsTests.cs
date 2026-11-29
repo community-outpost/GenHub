@@ -247,15 +247,16 @@ public class GameProfileLibraryDetailsTests
     public void LibraryEnabledContentCount_ExcludesInstallationAndClient()
     {
         var profile = CreateProfile(string.Empty, string.Empty);
-        profile.GameInstallationId = "1.104.steam.gameinstallation.zerohour";
-        profile.EnabledContentIds = [profile.GameInstallationId.ToUpperInvariant(), profile.GameClient!.Id];
+        const string installationManifestId = "1.104.steam.gameinstallation.zerohour";
+        profile.GameInstallationId = "6f1c2d3e-steam-installation";
+        profile.EnabledContentIds = [installationManifestId.ToUpperInvariant(), profile.GameClient!.Id];
         var item = CreateItem(profile);
 
         Assert.Equal(0, item.LibraryEnabledContentCount);
 
         var withMod = CreateProfile(string.Empty, string.Empty);
         withMod.GameInstallationId = profile.GameInstallationId;
-        withMod.EnabledContentIds = [withMod.GameInstallationId, withMod.GameClient!.Id, "1.0.community.mappack.maps"];
+        withMod.EnabledContentIds = [installationManifestId, withMod.GameClient!.Id, "1.0.community.mappack.maps"];
         item.UpdateFromProfile(withMod);
 
         Assert.Equal(1, item.LibraryEnabledContentCount);
