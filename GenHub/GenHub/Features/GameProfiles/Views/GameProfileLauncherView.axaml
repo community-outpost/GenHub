@@ -150,6 +150,30 @@
                                     </Button.Flyout>
                                 </Button>
                             </Grid>
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="30,22,30,30" MaxWidth="720" HorizontalAlignment="Left" DataContext="{Binding DisplayedProfile}" x:DataType="vm:GameProfileItemViewModel">
+                                <TextBlock Classes="library-section" Text="{localization:Localize GameProfiles.Library.Details}"/>
+                                <Border Classes="library-card">
+                                    <Grid ColumnDefinitions="Auto,24,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,-5">
+                                        <Grid.Styles>
+                                            <Style Selector=":is(TextBlock)">
+                                                <Setter Property="Margin" Value="0,5"/>
+                                            </Style>
+                                        </Grid.Styles>
+                                        <TextBlock Grid.Row="0" Classes="library-secondary" Text="{localization:Localize GameProfiles.Library.LastPlayed}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding LibraryLastPlayed}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="1" Classes="library-secondary" Text="{localization:Localize GameProfiles.Library.LaunchMethod}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding LibraryLaunchMethod}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="2" Classes="library-secondary" Text="{localization:Localize GameProfiles.Library.LaunchArguments}"/>
+                                        <SelectableTextBlock Grid.Row="2" Grid.Column="2" Text="{Binding LibraryArguments}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="3" Classes="library-secondary" Text="{localization:Localize GameProfiles.Library.EnabledContent}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding LibraryEnabledContentCount}"/>
+                                        <TextBlock Grid.Row="4" Classes="library-secondary" Text="{localization:Localize GameProfiles.Library.Created}" IsVisible="{Binding HasLibraryCreated}"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding LibraryCreated}" IsVisible="{Binding HasLibraryCreated}"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
             </Grid>
         </controls:SidebarLayout>

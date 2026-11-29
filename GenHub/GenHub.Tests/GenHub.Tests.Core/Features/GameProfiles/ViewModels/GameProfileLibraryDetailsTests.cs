@@ -3,6 +3,7 @@ using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameClients;
 using GenHub.Core.Models.GameProfile;
 using GenHub.Features.GameProfiles.ViewModels;
+using System.Globalization;
 
 namespace GenHub.Tests.Core.Features.GameProfiles.ViewModels;
 
@@ -163,6 +164,101 @@ public class GameProfileLibraryDetailsTests
         item.GameVersion = "v1.05";
         Assert.Equal("Zero Hour · v1.05", item.LibraryHeaderMetadata);
         Assert.Contains(nameof(item.LibraryHeaderMetadata), properties);
+    }
+
+    /// <summary>
+    /// Verifies that a never-played profile shows a caption and a launch timestamp replaces it.
+    /// </summary>
+    [Fact]
+    public void LibraryLastPlayed_ShowsNeverUntilLaunchedThenLocalTime()
+    {
+        var item = CreateItem(CreateProfile(string.Empty, string.Empty));
+        var properties = new List<string?>();
+        item.PropertyChanged += (_, e) => properties.Add(e.PropertyName);
+        var never = item.LibraryLastPlayed;
+        var launchedUtc = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Utc);
+
+        item.LastPlayedAt = launchedUtc;
+
+        Assert.False(string.IsNullOrWhiteSpace(never));
+        Assert.Equal(launchedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), item.LibraryLastPlayed);
+        Assert.Contains(nameof(item.LibraryLastPlayed), properties);
+    }
+
+    /// <summary>
+    /// Verifies that unspecified-kind timestamps loaded from disk are treated as UTC.
+    /// </summary>
+    [Fact]
+    public void LibraryLastPlayed_TreatsUnspecifiedKindAsUtc()
+    {
+        var profile = CreateProfile(string.Empty, string.Empty);
+        profile.LastPlayedAt = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Unspecified);
+        var item = CreateItem(profile);
+
+        var expected = new DateTime(2026, 11, 28, 15, 30, 0, DateTimeKind.Utc).ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        Assert.Equal(expected, item.LibraryLastPlayed);
+    }
+
+    /// <summary>
+    /// Verifies that the created caption hides when the profile has no creation date.
+    /// </summary>
+    [Fact]
+    public void LibraryCreated_HiddenWithoutCreationDate()
+    {
+        var profile = CreateProfile(string.Empty, string.Empty);
+        profile.CreatedAt = default;
+        var item = CreateItem(profile);
+
+        Assert.False(item.HasLibraryCreated);
+        Assert.Empty(item.LibraryCreated);
+
+        item.CreatedAt = new DateTime(2026, 1, 2, 3, 4, 0, DateTimeKind.Utc);
+
+        Assert.True(item.HasLibraryCreated);
+        Assert.NotEmpty(item.LibraryCreated);
+    }
+
+    /// <summary>
+    /// Verifies that the enabled content count follows the saved profile snapshot.
+    /// </summary>
+    [Fact]
+    public void LibraryEnabledContentCount_RefreshesFromSavedProfile()
+    {
+        var original = CreateProfile(string.Empty, string.Empty);
+        original.EnabledContentIds = ["a"];
+        var item = CreateItem(original);
+        var properties = new List<string?>();
+        item.PropertyChanged += (_, e) => properties.Add(e.PropertyName);
+        var refreshed = CreateProfile(string.Empty, string.Empty);
+        refreshed.EnabledContentIds = ["a", "b", "c"];
+
+        Assert.Equal(1, item.LibraryEnabledContentCount);
+
+        item.UpdateFromProfile(refreshed);
+
+        Assert.Equal(3, item.LibraryEnabledContentCount);
+        Assert.Contains(nameof(item.LibraryEnabledContentCount), properties);
+    }
+
+    /// <summary>
+    /// Verifies that the base game installation and game client are not counted as enabled content.
+    /// </summary>
+    [Fact]
+    public void LibraryEnabledContentCount_ExcludesInstallationAndClient()
+    {
+        var profile = CreateProfile(string.Empty, string.Empty);
+        profile.GameInstallationId = "1.104.steam.gameinstallation.zerohour";
+        profile.EnabledContentIds = [profile.GameInstallationId.ToUpperInvariant(), profile.GameClient!.Id];
+        var item = CreateItem(profile);
+
+        Assert.Equal(0, item.LibraryEnabledContentCount);
+
+        var withMod = CreateProfile(string.Empty, string.Empty);
+        withMod.GameInstallationId = profile.GameInstallationId;
+        withMod.EnabledContentIds = [withMod.GameInstallationId, withMod.GameClient!.Id, "1.0.community.mappack.maps"];
+        item.UpdateFromProfile(withMod);
+
+        Assert.Equal(1, item.LibraryEnabledContentCount);
     }
 
     private static GameProfile CreateProfile(string description, string arguments)

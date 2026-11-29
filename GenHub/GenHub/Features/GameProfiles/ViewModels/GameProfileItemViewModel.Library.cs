@@ -3,6 +3,8 @@ using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Models.GameProfile;
 using GenHub.Infrastructure.Converters;
 using System;
+using System.Globalization;
+using System.Linq;
 
 namespace GenHub.Features.GameProfiles.ViewModels;
 
@@ -104,6 +106,45 @@ public partial class GameProfileItemViewModel
     }
 
     /// <summary>
+    /// Gets when the profile was last launched in local time, or a never-played caption.
+    /// </summary>
+    public string LibraryLastPlayed => LastPlayedAt is { } lastPlayed
+        ? FormatLocalTimestamp(lastPlayed)
+        : GetLibraryText("GameProfiles.Library.NeverPlayed", "Never");
+
+    /// <summary>
+    /// Gets when the profile was created in local time.
+    /// </summary>
+    public string LibraryCreated => CreatedAt == default || CreatedAt == DateTime.MinValue
+        ? string.Empty
+        : FormatLocalTimestamp(CreatedAt);
+
+    /// <summary>
+    /// Gets a value indicating whether a creation date is available.
+    /// </summary>
+    public bool HasLibraryCreated => !string.IsNullOrEmpty(LibraryCreated);
+
+    /// <summary>
+    /// Gets the number of enabled content items beyond the base game installation and game client.
+    /// </summary>
+    public int LibraryEnabledContentCount
+    {
+        get
+        {
+            if (LibraryProfile is not GameProfile { EnabledContentIds: { } enabledIds } profile)
+            {
+                return 0;
+            }
+
+            var clientId = profile.GameClient?.Id;
+            var installationId = profile.GameInstallationId;
+            return enabledIds.Count(id =>
+                !string.Equals(id, clientId, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(id, installationId, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>
     /// Gets the latest saved profile snapshot behind the library captions.
     /// </summary>
     internal IGameProfile LibraryProfile => _libraryProfile ?? Profile;
@@ -115,6 +156,7 @@ public partial class GameProfileItemViewModel
     {
         NotifyLibraryCaptionsChanged();
         OnPropertyChanged(nameof(LibraryVersion));
+        OnPropertyChanged(nameof(LibraryEnabledContentCount));
         OnPropertyChanged(nameof(LibraryProfile));
     }
 
@@ -128,6 +170,8 @@ public partial class GameProfileItemViewModel
         OnPropertyChanged(nameof(LibraryLaunchStatus));
         OnPropertyChanged(nameof(LibraryLaunchMethod));
         OnPropertyChanged(nameof(LibraryArguments));
+        OnPropertyChanged(nameof(LibraryLastPlayed));
+        OnPropertyChanged(nameof(LibraryCreated));
     }
 
     private static bool TitleIdentifiesGame(string profileName, string gameName)
@@ -138,6 +182,18 @@ public partial class GameProfileItemViewModel
         }
 
         return profileName.Length == gameName.Length || !char.IsLetterOrDigit(profileName[gameName.Length]);
+    }
+
+    private static string FormatLocalTimestamp(DateTime timestamp)
+    {
+        var local = timestamp.Kind switch
+        {
+            DateTimeKind.Local => timestamp,
+            DateTimeKind.Unspecified => DateTime.SpecifyKind(timestamp, DateTimeKind.Utc).ToLocalTime(),
+            _ => timestamp.ToLocalTime(),
+        };
+
+        return local.ToString("g", CultureInfo.CurrentCulture);
     }
 
     private static string GetLibraryText(string key, string fallback)

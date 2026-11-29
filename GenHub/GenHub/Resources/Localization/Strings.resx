@@ -18688,6 +18688,27 @@ Mapped image texture reference</value>
   <data name="GameProfiles.Library.NoArguments" xml:space="preserve">
     <value>No extra arguments</value>
   </data>
+  <data name="GameProfiles.Library.Details" xml:space="preserve">
+    <value>Profile details</value>
+  </data>
+  <data name="GameProfiles.Library.LastPlayed" xml:space="preserve">
+    <value>Last played</value>
+  </data>
+  <data name="GameProfiles.Library.NeverPlayed" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="GameProfiles.Library.LaunchMethod" xml:space="preserve">
+    <value>Launch method</value>
+  </data>
+  <data name="GameProfiles.Library.LaunchArguments" xml:space="preserve">
+    <value>Launch arguments</value>
+  </data>
+  <data name="GameProfiles.Library.EnabledContent" xml:space="preserve">
+    <value>Enabled content</value>
+  </data>
+  <data name="GameProfiles.Library.Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
   <data name="GameProfiles.Library.UnknownGame" xml:space="preserve">
     <value>Game profile</value>
   </data>

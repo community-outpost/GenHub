@@ -477,12 +477,15 @@ public partial class GameProfileItemViewModel : ViewModelBase
     /// Gets or sets the creation timestamp.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LibraryCreated))]
+    [NotifyPropertyChangedFor(nameof(HasLibraryCreated))]
     private DateTime _createdAt;
 
     /// <summary>
     /// Gets or sets the last played timestamp.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LibraryLastPlayed))]
     private DateTime? _lastPlayedAt;
 
     /// <summary>

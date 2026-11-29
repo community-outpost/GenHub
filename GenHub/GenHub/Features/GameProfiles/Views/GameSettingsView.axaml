@@ -497,7 +497,10 @@
                                 <ColumnDefinition Width="2*" MaxWidth="324" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Classes="row-label" Text="{localization:Localize GameSettings.Tsh.SystemTime}" />
-                            <NumericUpDown Grid.Column="1" Classes="row-control" Value="{Binding TshSystemTimeFontSize}" Minimum="8" Maximum="32" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.SystemTime}" />
+                            <Grid Grid.Column="1" Classes="row-control" ColumnDefinitions="*,Auto">
+                                <Slider Value="{Binding TshSystemTimeFontSize}" Minimum="8" Maximum="32" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.SystemTime}" />
+                                <NumericUpDown Grid.Column="1" Value="{Binding TshSystemTimeFontSize}" Minimum="8" Maximum="32" Classes="slider-input" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.SystemTime}" />
+                            </Grid>
                         </Grid>
                     </Border>
                 </Panel>
@@ -509,7 +512,10 @@
                                 <ColumnDefinition Width="2*" MaxWidth="324" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Classes="row-label" Text="{localization:Localize GameSettings.Tsh.PingDisplay}" />
-                            <NumericUpDown Grid.Column="1" Classes="row-control" Value="{Binding TshNetworkLatencyFontSize}" Minimum="8" Maximum="32" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.PingDisplay}" />
+                            <Grid Grid.Column="1" Classes="row-control" ColumnDefinitions="*,Auto">
+                                <Slider Value="{Binding TshNetworkLatencyFontSize}" Minimum="8" Maximum="32" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.PingDisplay}" />
+                                <NumericUpDown Grid.Column="1" Value="{Binding TshNetworkLatencyFontSize}" Minimum="8" Maximum="32" Classes="slider-input" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.PingDisplay}" />
+                            </Grid>
                         </Grid>
                     </Border>
                 </Panel>
@@ -521,7 +527,10 @@
                                 <ColumnDefinition Width="2*" MaxWidth="324" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Classes="row-label" Text="{localization:Localize GameSettings.Tsh.FpsDisplay}" />
-                            <NumericUpDown Grid.Column="1" Classes="row-control" Value="{Binding TshRenderFpsFontSize}" Minimum="8" Maximum="32" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.FpsDisplay}" />
+                            <Grid Grid.Column="1" Classes="row-control" ColumnDefinitions="*,Auto">
+                                <Slider Value="{Binding TshRenderFpsFontSize}" Minimum="8" Maximum="32" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.FpsDisplay}" />
+                                <NumericUpDown Grid.Column="1" Value="{Binding TshRenderFpsFontSize}" Minimum="8" Maximum="32" Classes="slider-input" AutomationProperties.Name="{localization:Localize GameSettings.Tsh.FpsDisplay}" />
+                            </Grid>
                         </Grid>
                     </Border>
                 </Panel>
