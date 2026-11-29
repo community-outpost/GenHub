@@ -316,8 +316,8 @@ public class GameProfileSettingsViewModelTests
         // Assert
         mockProfileManager.Verify(
             m => m.CreateProfileAsync(
-                It.Is<CreateProfileRequest>(r => // skipcq: CS-R1136
-                    r.GameClient != null &&
+                It.Is<CreateProfileRequest>(r =>
+                    r.GameClient != null && // skipcq: CS-R1136
                     r.GameClient.Version == expectedVersion &&
                     r.GameClient.PublisherType == expectedPublisher &&
                     r.GameClient.ExecutablePath == "generals.exe" &&
