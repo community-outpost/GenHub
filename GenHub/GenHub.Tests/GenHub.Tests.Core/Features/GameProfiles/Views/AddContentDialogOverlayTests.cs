@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using System.Linq;
 using Xunit;
+using ContentType = GenHub.Core.Models.Enums.ContentType;
 
 namespace GenHub.Tests.Core.Features.GameProfiles.Views;
 
@@ -55,6 +56,44 @@ public class AddContentDialogOverlayTests
             Assert.True(command.IsCompleted);
             Assert.False(overlay.IsVisible);
             Assert.True(window.IsVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// Verifies the subtype chip follows the picked category and shows only for categories with several subtypes.
+    /// </summary>
+    [AvaloniaFact]
+    public void CategoryPicker_KeepsSubtypeChipInStep()
+    {
+        using var dialog = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null);
+        var view = new AddLocalContentView { DataContext = dialog };
+        var window = new Window { Width = 900, Height = 650, Content = view };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var combos = view.GetVisualDescendants().OfType<ComboBox>().ToList();
+            var category = combos.Single(combo => ReferenceEquals(combo.ItemsSource, AddLocalContentViewModel.ContentCategories));
+            var chip = combos.Single(combo => combo.Classes.Contains("form-compact"));
+            Assert.False(chip.IsEffectivelyVisible);
+
+            dialog.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(c => c.Group == ProfileContentGroup.Maps);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(chip.IsEffectivelyVisible);
+            Assert.Equal(ContentType.Map, chip.SelectedItem);
+
+            dialog.SelectedContentType = ContentType.Patch;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(dialog.SelectedCategory, category.SelectedItem);
+            Assert.Equal(ProfileContentGroup.Addons, dialog.SelectedCategory.Group);
+            Assert.Equal(ContentType.Patch, chip.SelectedItem);
+
+            chip.SelectedItem = ContentType.Addon;
+            Assert.Equal(ContentType.Addon, dialog.SelectedContentType);
         }
         finally
         {

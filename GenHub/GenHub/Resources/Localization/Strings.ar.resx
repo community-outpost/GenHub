@@ -4432,6 +4432,12 @@
   <data name="Profiles.AddLocalContent.TypeLabel" xml:space="preserve">
     <value>النوع</value>
   </data>
+  <data name="Profiles.AddLocalContent.SubtypeLabel" xml:space="preserve">
+    <value>تم اكتشافه كـ</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeTip" xml:space="preserve">
+    <value>مستنتج من الملفات المستوردة. غيّره إذا كان غير صحيح.</value>
+  </data>
   <data name="Profiles.AddLocalContent.NormalizeButton" xml:space="preserve">
     <value>تسوية إلى .big (تشغيل مباشر)</value>
   </data>

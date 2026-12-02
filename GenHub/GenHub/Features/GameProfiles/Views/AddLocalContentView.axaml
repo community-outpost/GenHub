@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:GenHub.Features.GameProfiles.ViewModels"
+             xmlns:core="clr-namespace:GenHub.Core.Models.Enums;assembly=GenHub.Core"
              xmlns:conv="clr-namespace:GenHub.Infrastructure.Converters"
              xmlns:material="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:localization="clr-namespace:GenHub.Common.Markup;assembly=GenHub"
@@ -42,16 +43,46 @@
                     <!-- Content Type -->
                     <StackPanel Spacing="6">
                         <TextBlock Text="{localization:Localize Profiles.AddLocalContent.TypeLabel}" Classes="dialog-label"/>
-                        <ComboBox ItemsSource="{Binding AllowedContentTypes}"
-                                  SelectedItem="{Binding SelectedContentType}"
+                        <ComboBox ItemsSource="{x:Static vm:AddLocalContentViewModel.ContentCategories}"
+                                  SelectedItem="{Binding SelectedCategory}"
                                   HorizontalAlignment="Stretch"
-                                  Classes="form-field">
+                                  Classes="form-field"
+                                  AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.TypeLabel}">
                             <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"/>
+                                <DataTemplate x:DataType="vm:AddContentCategory">
+                                    <Panel>
+                                        <TextBlock Text="{localization:Localize Downloads.Filter.Mods}"
+                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Mods}}" />
+                                        <TextBlock Text="{localization:Localize Downloads.Browser.Filter.Category.Maps}"
+                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Maps}}" />
+                                        <TextBlock Text="{localization:Localize Downloads.Filter.Addons}"
+                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Addons}}" />
+                                        <TextBlock Text="{localization:Localize Downloads.Browser.Filter.Category.Tools}"
+                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Tools}}" />
+                                        <TextBlock Text="{Binding Source={x:Static core:ContentType.GameClient}, Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"
+                                                   IsVisible="{Binding IsGameClient}" />
+                                    </Panel>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8"
+                                    IsVisible="{Binding SelectedCategory.HasSubtypeChoice}"
+                                    ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.SubtypeTip}">
+                            <TextBlock Text="{localization:Localize Profiles.AddLocalContent.SubtypeLabel}"
+                                       Classes="dialog-hint"
+                                       VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding SelectedCategory.ContentTypes}"
+                                      SelectedItem="{Binding SelectedContentType}"
+                                      Classes="form-compact"
+                                      AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.SubtypeLabel}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
                     </StackPanel>
 
                      <!-- Target Game -->

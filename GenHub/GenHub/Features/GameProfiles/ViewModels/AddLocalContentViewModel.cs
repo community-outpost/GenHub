@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -69,11 +70,24 @@ public partial class AddLocalContentViewModel(
         ContentType.Mission,
     ];
 
+    /// <summary>
+    /// Gets the categories offered by the dialog: the Content page groups, then game clients.
+    /// </summary>
+    public static IReadOnlyList<AddContentCategory> ContentCategories { get; } =
+    [
+        .. Enum.GetValues<ProfileContentGroup>().Select(group => new AddContentCategory(
+            group,
+            [.. GameProfileSettingsViewModel.ProfileContentGroupTypes[group].Where(AllowedContentTypes.Contains)])),
+        new AddContentCategory(null, [ContentType.GameClient]),
+    ];
+
     private readonly ILocalizationService? _localizationService = localizationService ?? LocalizationConverterHelper.ResolveLocalizationService();
     private readonly string _stagingPath = Path.Combine(Path.GetTempPath(), "GenHub_Staging_" + Guid.NewGuid());
     private string? _originalManifestId;
     private string? _pendingEntryPoint;
     private CancellationTokenSource? _cts;
+    private bool _isContentTypeInferred = true;
+    private bool _isSyncingSelection;
 
     /// <summary>
     /// Gets or sets the name of the content.
@@ -95,10 +109,16 @@ public partial class AddLocalContentViewModel(
     private bool _isSourceZip;
 
     /// <summary>
-    /// Gets or sets the selected content type.
+    /// Gets or sets the selected content category.
     /// </summary>
     [ObservableProperty]
-    private ContentType _selectedContentType = ContentType.Mod; // Default to Mod as requested
+    private AddContentCategory _selectedCategory = ContentCategories[0];
+
+    /// <summary>
+    /// Gets or sets the exact content type stored in the manifest, inferred from the files unless the user picks one.
+    /// </summary>
+    [ObservableProperty]
+    private ContentType _selectedContentType = ContentType.Mod;
 
     /// <summary>
     /// Gets or sets the selected game type.
@@ -431,6 +451,20 @@ public partial class AddLocalContentViewModel(
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// Re-infers the subtype after a category change is raised, so the subtype list already shows the new category.
+    /// </summary>
+    /// <param name="e">The event arguments.</param>
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(SelectedCategory) && !_isSyncingSelection)
+        {
+            _isContentTypeInferred = true;
+            ApplyInferredContentType();
+        }
     }
 
     private static bool RequiresExecutable(ContentType contentType) =>
@@ -1321,6 +1355,7 @@ public partial class AddLocalContentViewModel(
             }
 
             ExecutableCount = CountExecutables(FileTree);
+            ApplyInferredContentType();
 
             // Reselect previously selected executable or auto-select first if content type requires it
             if (RequiresExecutable(SelectedContentType))
@@ -1431,6 +1466,12 @@ public partial class AddLocalContentViewModel(
 
     partial void OnSelectedContentTypeChanged(ContentType value)
     {
+        if (!_isSyncingSelection)
+        {
+            _isContentTypeInferred = false;
+            SyncCategoryWith(value);
+        }
+
         OnPropertyChanged(nameof(ShowExecutableSelection));
         OnPropertyChanged(nameof(PreviewIdleText));
 
@@ -1501,6 +1542,49 @@ public partial class AddLocalContentViewModel(
         {
             SelectedExecutableItem = item;
             logger?.LogInformation("Selected executable: {Name}", item.Name);
+        }
+    }
+
+    private void ApplyInferredContentType()
+    {
+        if (!_isContentTypeInferred)
+        {
+            return;
+        }
+
+        var inferred = AddContentTypeInference.Infer(SelectedCategory, _stagingPath, SourcePath);
+        _isSyncingSelection = true;
+        try
+        {
+            SelectedContentType = inferred;
+        }
+        finally
+        {
+            _isSyncingSelection = false;
+        }
+    }
+
+    private void SyncCategoryWith(ContentType contentType)
+    {
+        if (SelectedCategory.ContentTypes.Contains(contentType))
+        {
+            return;
+        }
+
+        var category = ContentCategories.FirstOrDefault(c => c.ContentTypes.Contains(contentType));
+        if (category == null)
+        {
+            return;
+        }
+
+        _isSyncingSelection = true;
+        try
+        {
+            SelectedCategory = category;
+        }
+        finally
+        {
+            _isSyncingSelection = false;
         }
     }
 
