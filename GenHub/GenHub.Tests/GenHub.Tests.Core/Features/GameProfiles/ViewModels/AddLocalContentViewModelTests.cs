@@ -1248,6 +1248,32 @@ public class AddLocalContentViewModelTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies that cancelling the dialog while browsed files import stops the remaining files.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Fact]
+    public async Task BrowseFileCommand_WhenDialogCancelledMidImport_SkipsRemainingFilesAsync()
+    {
+        var firstDir = CreateTempDirectory();
+        var secondDir = CreateTempDirectory();
+        File.WriteAllText(Path.Combine(firstDir, "first.txt"), "data");
+        File.WriteAllText(Path.Combine(secondDir, "second.txt"), "data");
+
+        var vm = CreateViewModel();
+        vm.BrowseFileAction = () => Task.FromResult<IReadOnlyList<string>?>([firstDir, secondDir]);
+        _normalizationServiceMock
+            .Setup(x => x.DetectGenLauncherFilesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback(() => vm.CancelCommand.Execute(null))
+            .ReturnsAsync(new GenLauncherDetectionResult());
+
+        await vm.BrowseFileCommand.ExecuteAsync(null);
+
+        _normalizationServiceMock.Verify(
+            x => x.DetectGenLauncherFilesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>
     /// Verifies that when directory collision is detected and user declines overwrite, files are not replaced.
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>

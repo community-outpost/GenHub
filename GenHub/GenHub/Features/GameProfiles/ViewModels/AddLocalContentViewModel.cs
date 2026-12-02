@@ -960,11 +960,7 @@ public partial class AddLocalContentViewModel(
             var paths = await BrowseFileAction();
             if (paths is { Count: > 0 })
             {
-                foreach (var path in paths)
-                {
-                    // Dialog cancellation flows through the view model's own source; no caller token applies.
-                    await ImportContentAsync(path, CancellationToken.None);
-                }
+                await ImportContentsAsync(paths);
             }
         }
     }
