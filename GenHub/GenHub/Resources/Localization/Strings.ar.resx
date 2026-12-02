@@ -4207,9 +4207,6 @@
   <data name="Downloads.Browser.Search" xml:space="preserve">
     <value>بحث</value>
   </data>
-  <data name="Downloads.Browser.Filter.Watermark" xml:space="preserve">
-    <value>التصفية حسب الاسم أو الفئة أو الوسم...</value>
-  </data>
   <data name="Downloads.Browser.Filter.All" xml:space="preserve">
     <value>الكل</value>
   </data>

@@ -1,5 +1,9 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.Content;
 using GenHub.Core.Interfaces.GameProfiles;
@@ -14,6 +18,7 @@ using Moq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using Xunit;
 
@@ -131,6 +136,44 @@ public class DownloadsBrowserViewTests
             ]);
 
             Assert.Equal(SidebarConstants.MaxPaneLength, viewModel.OpenPaneLength);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// Verifies the Filters toggle sits at the left when the publisher has no search box, and after the search box otherwise.
+    /// </summary>
+    /// <param name="publisherId">The selected publisher.</param>
+    /// <param name="expectedColumn">The grid column the toggle should occupy.</param>
+    /// <param name="expectedSpan">The number of grid columns the toggle should span.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [AvaloniaTheory]
+    [InlineData(AODMapsConstants.PublisherType, 0, 3)]
+    [InlineData(CNCLabsConstants.PublisherType, 0, 3)]
+    [InlineData(PublisherTypeConstants.GenLauncher, 0, 3)]
+    [InlineData(ModDBConstants.PublisherType, 2, 1)]
+    public async Task FiltersToggle_FollowsSearchBoxAvailabilityAsync(string publisherId, int expectedColumn, int expectedSpan)
+    {
+        using var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.SelectedPublisher = viewModel.Publishers.Single(p => p.PublisherId == publisherId);
+
+        var view = new DownloadsBrowserView { DataContext = viewModel };
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Classes.Contains("search-filter-toggle"));
+
+            Assert.True(viewModel.CanShowFilters);
+            Assert.Equal(expectedColumn, Grid.GetColumn(toggle));
+            Assert.Equal(expectedSpan, Grid.GetColumnSpan(toggle));
+            Assert.Equal(HorizontalAlignment.Left, toggle.HorizontalAlignment);
         }
         finally
         {

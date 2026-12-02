@@ -194,11 +194,23 @@
                             VerticalAlignment="Center"
                             IsVisible="{Binding CanSearch}" />
 
-                    <ToggleButton Grid.Column="2"
-                                  Classes="filter-toggle-btn"
+                    <Grid.Styles>
+                        <Style Selector="ToggleButton.search-filter-toggle">
+                            <Setter Property="Grid.Column" Value="2" />
+                            <Setter Property="Margin" Value="8,0,0,0" />
+                        </Style>
+                        <Style Selector="ToggleButton.search-filter-toggle.without-search">
+                            <Setter Property="Grid.Column" Value="0" />
+                            <Setter Property="Grid.ColumnSpan" Value="3" />
+                            <Setter Property="HorizontalAlignment" Value="Left" />
+                            <Setter Property="Margin" Value="0" />
+                        </Style>
+                    </Grid.Styles>
+
+                    <ToggleButton Classes="filter-toggle-btn search-filter-toggle"
+                                  Classes.without-search="{Binding !CanSearch}"
                                   IsChecked="{Binding IsFilterPanelVisible}"
                                   IsVisible="{Binding CanShowFilters}"
-                                  Margin="8,0,0,0"
                                   VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <PathIcon Data="M3,2H21V2H21V4H20.92L15,9.92V22.91L9,16.91V9.91L3.09,4H3V2M5.84,4L11,9.17V16.09L13,18.09V9.17L18.16,4H5.84Z"
@@ -209,15 +221,15 @@
                     </ToggleButton>
                 </Grid>
 
-                <!-- Curated catalog filter: narrows the loaded cards locally without querying the provider. -->
+                <!-- Whole-catalog filter: narrows the loaded cards locally without querying the provider. -->
                 <StackPanel DockPanel.Dock="Top"
                             Spacing="8"
                             Margin="0,0,0,12"
                             IsVisible="{Binding CanFilterLocally}">
                     <TextBox Classes="clearButton form-field"
                              Text="{Binding LocalFilterText}"
-                             Watermark="{localization:Localize Downloads.Browser.Filter.Watermark}"
-                             AutomationProperties.Name="{localization:Localize Downloads.Browser.Filter.Watermark}" />
+                             Watermark="{localization:Localize Downloads.Browser.SearchWatermark}"
+                             AutomationProperties.Name="{localization:Localize Downloads.Browser.SearchWatermark}" />
 
                     <ItemsControl ItemsSource="{Binding LocalCategoryFilters}"
                                   IsVisible="{Binding HasLocalCategoryFilters}">

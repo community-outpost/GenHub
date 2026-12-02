@@ -3280,7 +3280,7 @@ public class DownloadsBrowserViewModelTests
     }
 
     /// <summary>
-    /// Verifies that only curated catalogs offer the local filter.
+    /// Verifies that only catalogs loaded whole offer the local filter.
     /// </summary>
     /// <param name="publisherId">The publisher to select.</param>
     /// <param name="expected">Whether the local filter should be available.</param>
@@ -3289,6 +3289,9 @@ public class DownloadsBrowserViewModelTests
     [InlineData(PublisherTypeConstants.GeneralsOnline, true)]
     [InlineData(CommunityOutpostConstants.PublisherType, true)]
     [InlineData(PublisherTypeConstants.TheSuperHackers, true)]
+    [InlineData(PublisherTypeConstants.GenLauncher, true)]
+    [InlineData(AODMapsConstants.PublisherType, false)]
+    [InlineData(CNCLabsConstants.PublisherType, false)]
     [InlineData(GitHubTopicsConstants.PublisherType, false)]
     [InlineData(ModDBConstants.PublisherType, false)]
     public async Task SelectPublisher_CuratedPublisher_OffersLocalFilterAsync(string publisherId, bool expected)
@@ -3323,6 +3326,32 @@ public class DownloadsBrowserViewModelTests
 
         // Assert
         Assert.Equal(["Control Bar Pro", "Leikeze Control Bar"], VisibleCardNames(viewModel));
+        Assert.False(viewModel.HasNoLocalFilterMatches);
+    }
+
+    /// <summary>
+    /// Verifies that GenLauncher offers the local filter instead of a provider search, and that it narrows cards by name.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Fact]
+    public async Task LocalFilterText_GenLauncher_NarrowsCardsByNameAsync()
+    {
+        // Arrange
+        using var viewModel = await CreateCuratedViewModelAsync(PublisherTypeConstants.GenLauncher);
+        viewModel.ContentItems = new ObservableCollection<ContentGridItemViewModel>(
+        [
+            CreateCuratedCard("Shockwave", null, null, ContentType.Mod),
+            CreateCuratedCard("Rise of the Reds", null, null, ContentType.Mod),
+            CreateCuratedCard("Contra", null, null, ContentType.Mod),
+        ]);
+
+        // Act
+        viewModel.LocalFilterText = "shock";
+
+        // Assert
+        Assert.False(viewModel.CanSearch);
+        Assert.True(viewModel.CanFilterLocally);
+        Assert.Equal(["Shockwave"], VisibleCardNames(viewModel));
         Assert.False(viewModel.HasNoLocalFilterMatches);
     }
 
@@ -3777,7 +3806,7 @@ public class DownloadsBrowserViewModelTests
     private static ContentGridItemViewModel CreateCuratedCard(
         string name,
         string? category,
-        string tag,
+        string? tag,
         ContentType contentType = ContentType.Addon)
     {
         var result = new ContentSearchResult
@@ -3788,7 +3817,11 @@ public class DownloadsBrowserViewModelTests
             ContentType = contentType,
             TargetGame = GameType.ZeroHour,
         };
-        result.Tags.Add(tag);
+        if (tag != null)
+        {
+            result.Tags.Add(tag);
+        }
+
         if (category != null)
         {
             result.ResolverMetadata[ContentConstants.CategoryMetadataKey] = category;
