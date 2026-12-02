@@ -3332,10 +3332,10 @@
     <value>Добавить контент</value>
   </data>
   <data name="GameProfiles.Content.AddLocalButton" xml:space="preserve">
-    <value>Добавить локальную папку</value>
+    <value>Добавить контент</value>
   </data>
   <data name="GameProfiles.Content.AddLocalTooltip" xml:space="preserve">
-    <value>Импортировать контент с диска</value>
+    <value>Импортировать файлы или папки с диска</value>
   </data>
   <data name="GameProfiles.Content.FilterGameLabel" xml:space="preserve">
     <value>Фильтр:</value>
@@ -4448,7 +4448,7 @@
     <value>ИСТОЧНИК</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
-    <value>Перетащите архивы или папки, либо выберите файлы ниже.</value>
+    <value>Перетащите файлы, архивы или папки, либо выберите их ниже.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
     <value>ЦЕЛЕВАЯ ИГРА</value>
@@ -6208,7 +6208,7 @@ GenHub подключается к файлам установленной иг�
 
 1. Перейдите во вкладку **Профили игры**.
 2. Нажмите кнопку **Редактировать профиль** (карандаш) на нужной карточке.
-3. Нажмите **Добавить локальный контент** и укажите папку с модом или ZIP-архив.
+3. Нажмите **Добавить контент** и выберите файлы, папку или ZIP-архив.
 4. Настройте порядок приоритета загрузки и запустите игру для проверки.</value>
   </data>
   <data name="Info.Card.quickstart.welcome.DetailedContent" xml:space="preserve">

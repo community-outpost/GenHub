@@ -138,7 +138,7 @@
                         ToolTip.Tip="{localization:Localize GameProfiles.Content.AddLocalTooltip}"
                         AutomationProperties.Name="{localization:Localize GameProfiles.Content.AddLocalButton}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <material:MaterialIcon Kind="FolderPlusOutline" />
+                        <material:MaterialIcon Kind="Plus" />
                         <TextBlock Text="{localization:Localize GameProfiles.Content.AddLocalButton}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>

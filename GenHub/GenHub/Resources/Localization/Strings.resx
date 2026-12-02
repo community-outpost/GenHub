@@ -3332,10 +3332,10 @@ Applied: {2} / {3} applicable fixes.</value>
     <value>Add Content</value>
   </data>
   <data name="GameProfiles.Content.AddLocalButton" xml:space="preserve">
-    <value>Add Local Folder</value>
+    <value>Add Content</value>
   </data>
   <data name="GameProfiles.Content.AddLocalTooltip" xml:space="preserve">
-    <value>Import content from disk</value>
+    <value>Import files or folders from disk</value>
   </data>
   <data name="GameProfiles.Content.FilterGameLabel" xml:space="preserve">
     <value>Filter:</value>
@@ -4448,7 +4448,7 @@ This will modify game files and configuration settings at:
     <value>SOURCE</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
-    <value>Drag and drop archives or folders, or browse below.</value>
+    <value>Drag and drop files, archives, or folders, or browse below.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
     <value>TARGET GAME</value>
@@ -6228,8 +6228,8 @@ Visit the **Downloads** tab to get recommended updates for modern hardware and o
 Already have mods or maps on your PC? Import them directly into GenHub:
 
 1. In any profile editor, select **Content** in the sidebar.
-2. Click **Add Local Folder** above the content list.
-3. Choose a folder, ZIP archive, or executable to register.
+2. Click **Add Content** above the content list.
+3. Choose files, a folder, a ZIP archive, or an executable to register.
 4. Check the box next to your imported item to enable it for that profile, then click **Save**. Imported game clients are listed on the **Game** page instead.</value>
   </data>
   <data name="Info.Card.quickstart.welcome.DetailedContent" xml:space="preserve">

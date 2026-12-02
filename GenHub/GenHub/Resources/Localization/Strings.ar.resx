@@ -3332,10 +3332,10 @@
     <value>إضافة محتوى</value>
   </data>
   <data name="GameProfiles.Content.AddLocalButton" xml:space="preserve">
-    <value>إضافة مجلد محلي</value>
+    <value>إضافة محتوى</value>
   </data>
   <data name="GameProfiles.Content.AddLocalTooltip" xml:space="preserve">
-    <value>استيراد محتوى من القرص</value>
+    <value>استيراد ملفات أو مجلدات من القرص</value>
   </data>
   <data name="GameProfiles.Content.FilterGameLabel" xml:space="preserve">
     <value>تصفية:</value>
@@ -4448,7 +4448,7 @@
     <value>المصدر</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
-    <value>قم بسحب وإفلات الأرشيفات أو المجلدات، أو تصفح أدناه.</value>
+    <value>قم بسحب وإفلات الملفات أو الأرشيفات أو المجلدات، أو تصفح أدناه.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
     <value>اللعبة المستهدفة</value>
@@ -6208,7 +6208,7 @@
 
 1. انتقل إلى علامة تبويب **ملفات تعريف اللعبة**.
 2. انقر فوق زر **تعديل ملف التعريف** (أيقونة القلم) في أي بطاقة ملف تعريف.
-3. انقر فوق **إضافة محتوى محلي** لاختيار مجلد التعديل أو أرشيف ZIP.
+3. انقر فوق **إضافة محتوى** لاختيار ملفات أو مجلد أو أرشيف ZIP.
 4. رتّب أولويات التحميل، ثم انقر فوق تشغيل للاختبار الفوري.</value>
   </data>
   <data name="Info.Card.quickstart.welcome.DetailedContent" xml:space="preserve">
