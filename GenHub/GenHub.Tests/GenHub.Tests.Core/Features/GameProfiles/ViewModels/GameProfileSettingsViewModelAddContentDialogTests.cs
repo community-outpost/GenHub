@@ -3,6 +3,7 @@ using GenHub.Core.Interfaces.Content;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.GameSettings;
 using GenHub.Core.Interfaces.Manifest;
+using GenHub.Core.Models.Enums;
 using GenHub.Features.GameProfiles.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -52,6 +53,28 @@ public class GameProfileSettingsViewModelAddContentDialogTests
         await command;
 
         Assert.False(viewModel.IsAddContentDialogOpen);
+    }
+
+    /// <summary>
+    /// Verifies the dialog targets the game of the profile it was opened from.
+    /// </summary>
+    /// <param name="profileGame">The profile's game.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Theory]
+    [InlineData(GameType.Generals)]
+    [InlineData(GameType.ZeroHour)]
+    public async Task AddLocalContentCommand_PreselectsProfileGameAsync(GameType profileGame)
+    {
+        var viewModel = CreateViewModel();
+        viewModel.GameTypeFilter = profileGame;
+
+        var command = viewModel.AddLocalContentCommand.ExecuteAsync(null);
+
+        var dialog = Assert.IsType<AddLocalContentViewModel>(viewModel.AddContentDialog);
+        Assert.Equal(profileGame, dialog.SelectedGameType);
+
+        dialog.CancelCommand.Execute(null);
+        await command;
     }
 
     private static GameProfileSettingsViewModel CreateViewModel() =>

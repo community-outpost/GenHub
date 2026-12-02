@@ -1703,12 +1703,24 @@ public partial class GameProfileSettingsViewModel
         }
     }
 
-    private AddLocalContentViewModel CreateAddContentDialog() => new(
-        _localContentService!,
-        _contentStorageService,
-        _genLauncherNormalizationService,
-        _dialogService,
-        _archivePayloadProcessor);
+    private AddLocalContentViewModel CreateAddContentDialog()
+    {
+        var dialog = new AddLocalContentViewModel(
+            _localContentService!,
+            _contentStorageService,
+            _genLauncherNormalizationService,
+            _dialogService,
+            _archivePayloadProcessor);
+
+        var installationGame = SelectedGameInstallation?.GameType;
+        var profileGame = installationGame is Core.Models.Enums.GameType.Generals or Core.Models.Enums.GameType.ZeroHour ? installationGame.Value : GameTypeFilter;
+        if (AddLocalContentViewModel.AvailableGameTypes.Contains(profileGame))
+        {
+            dialog.SelectedGameType = profileGame;
+        }
+
+        return dialog;
+    }
 
     private async Task<bool> ShowAddContentDialogAsync(AddLocalContentViewModel dialog)
     {
