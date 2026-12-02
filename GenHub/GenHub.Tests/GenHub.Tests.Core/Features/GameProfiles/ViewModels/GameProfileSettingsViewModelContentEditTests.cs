@@ -1,3 +1,4 @@
+using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.Common;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.GameSettings;
@@ -37,6 +38,12 @@ public class GameProfileSettingsViewModelContentEditTests
     private const string TshClientId = "1.20260101.thesuperhackers.gameclient.zerohour";
     private const string TshExecutablePath = "/games/zh/generalszh";
     private const string MapId = "1.0.local.map.tournamentdesert";
+    private const string ProfileColor = SuperHackersConstants.ZeroHourThemeColor;
+    private const string ProfileIconPath = UriConstants.SuperHackersLogoUri;
+    private const string ProfileCoverPath = "avares://GenHub/Assets/Covers/china-cover.jpg";
+    private const string GeneralsOnlineClientId = "1.20260101.generalsonline.gameclient.zerohour";
+    private const string GeneralsOnlineClientName = "GeneralsOnline 60Hz";
+    private const string GeneralsOnlineExecutablePath = "/games/go/generalsonlinezh_60";
 
     private readonly Mock<IGameProfileManager> _gameProfileManagerMock = new();
     private readonly Mock<IGameSettingsService> _gameSettingsServiceMock = new();
@@ -137,46 +144,57 @@ public class GameProfileSettingsViewModelContentEditTests
     }
 
     /// <summary>
-    /// Verifies that explicitly switching the game client still renames an auto-named profile and saves the new client.
+    /// Verifies that switching the game client on a saved profile keeps its name, color, icon and cover and saves the new client.
     /// </summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
-    public async Task SaveAsync_AfterSwitchingGameClient_UpdatesAutoNameAndGameClientAsync()
+    public async Task SaveAsync_AfterSwitchingGameClient_KeepsBrandingAndSavesGameClientAsync()
     {
-        const string newClientId = "1.105.community.gameclient.zerohour";
-        const string newClientName = "Zero Hour Community Client";
-
         SetupProfile(isRunning: false);
         await _viewModel.InitializeForProfileAsync(ProfileId);
 
-        var newClientItem = new ContentDisplayItem
-        {
-            ManifestId = ManifestId.Create(newClientId),
-            DisplayName = newClientName,
-            ContentType = ContentType.GameClient,
-            GameType = GameType.ZeroHour,
-            InstallationType = GameInstallationType.Steam,
-            SourceId = InstallSourceId,
-            GameClient = new GameClient
-            {
-                Id = newClientId,
-                Name = newClientName,
-                GameType = GameType.ZeroHour,
-                ExecutablePath = "/games/community/generals",
-            },
-            CanToggle = true,
-        };
+        var newClientItem = CreateGeneralsOnlineClientItem();
         _viewModel.AvailableContent.Add(newClientItem);
 
         await _viewModel.EnableContentCommand.ExecuteAsync(newClientItem);
-        Assert.Equal(newClientName, _viewModel.Name);
+
+        Assert.Equal(ProfileName, _viewModel.Name);
+        Assert.Equal(ProfileColor, _viewModel.ColorValue);
+        Assert.Equal(ProfileColor, _viewModel.GameSettingsViewModel.ColorValue);
+        Assert.Equal(ProfileIconPath, _viewModel.IconPath);
+        Assert.Equal(ProfileCoverPath, _viewModel.CoverPath);
 
         await _viewModel.SaveCommand.ExecuteAsync(null);
 
         var request = Assert.Single(_updateRequests);
-        Assert.Equal(newClientName, request.Name);
-        Assert.Equal(newClientId, request.GameClient?.Id);
-        Assert.Equal("/games/community/generals", request.GameClient?.ExecutablePath);
+        Assert.Equal(ProfileName, request.Name);
+        Assert.Equal(ProfileColor, request.ThemeColor);
+        Assert.Equal(ProfileIconPath, request.IconPath);
+        Assert.Equal(ProfileCoverPath, request.CoverPath);
+        Assert.Equal(GeneralsOnlineClientId, request.GameClient?.Id);
+        Assert.Equal(GeneralsOnlineExecutablePath, request.GameClient?.ExecutablePath);
+    }
+
+    /// <summary>
+    /// Verifies that choosing a game client while creating a profile still applies the client's branding.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Fact]
+    public async Task EnableContent_WhenCreatingProfile_AppliesClientBrandingAsync()
+    {
+        SetupProfile(isRunning: false);
+        await _viewModel.InitializeForNewProfileAsync();
+
+        var newClientItem = CreateGeneralsOnlineClientItem();
+        _viewModel.AvailableContent.Add(newClientItem);
+
+        await _viewModel.EnableContentCommand.ExecuteAsync(newClientItem);
+
+        Assert.Equal(GeneralsOnlineClientName, _viewModel.Name);
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, _viewModel.ColorValue);
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, _viewModel.GameSettingsViewModel.ColorValue);
+        Assert.Equal(UriConstants.GeneralsOnlineLogoUri, _viewModel.IconPath);
+        Assert.Equal(GeneralsOnlineConstants.CoverSource, _viewModel.CoverPath);
     }
 
     /// <summary>Editing client data without changing its identity saves the edited client.</summary>
@@ -230,7 +248,7 @@ public class GameProfileSettingsViewModelContentEditTests
                     ExecutablePath = "/games/selected/generalszh",
                 },
             };
-            Assert.Equal("Selected installation", _viewModel.Name);
+            Assert.Equal(ProfileName, _viewModel.Name);
         }
 
         var newId = replaceClient
@@ -265,7 +283,7 @@ public class GameProfileSettingsViewModelContentEditTests
         await _viewModel.SaveCommand.ExecuteAsync(null);
 
         var request = Assert.Single(_updateRequests);
-        Assert.Equal(switchBeforeReplacement ? "Selected installation" : ProfileName, request.Name);
+        Assert.Equal(ProfileName, request.Name);
         Assert.Contains(newId, request.EnabledContentIds!);
         var expectsReplacementClient = replaceClient || switchBeforeReplacement;
         Assert.Equal(expectsReplacementClient ? newId : TshClientId, request.GameClient?.Id);
@@ -283,6 +301,26 @@ public class GameProfileSettingsViewModelContentEditTests
             ProcessName = "generalszh",
             StartTime = DateTime.UtcNow,
         },
+    };
+
+    private static ContentDisplayItem CreateGeneralsOnlineClientItem() => new()
+    {
+        ManifestId = ManifestId.Create(GeneralsOnlineClientId),
+        DisplayName = GeneralsOnlineClientName,
+        ContentType = ContentType.GameClient,
+        GameType = GameType.ZeroHour,
+        InstallationType = GameInstallationType.Steam,
+        SourceId = InstallSourceId,
+        Publisher = GeneralsOnlineConstants.PublisherName,
+        GameClient = new GameClient
+        {
+            Id = GeneralsOnlineClientId,
+            Name = GeneralsOnlineClientName,
+            GameType = GameType.ZeroHour,
+            PublisherType = GeneralsOnlineConstants.PublisherName,
+            ExecutablePath = GeneralsOnlineExecutablePath,
+        },
+        CanToggle = true,
     };
 
     private async Task EnableMapAsync()
@@ -308,6 +346,9 @@ public class GameProfileSettingsViewModelContentEditTests
         {
             Id = ProfileId,
             Name = profileName,
+            ThemeColor = ProfileColor,
+            IconPath = ProfileIconPath,
+            CoverPath = ProfileCoverPath,
             EnabledContentIds = [InstallId, TshClientId],
             GameInstallationId = InstallSourceId,
             GameClient = new GameClient
