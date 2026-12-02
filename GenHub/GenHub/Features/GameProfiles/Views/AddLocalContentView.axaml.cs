@@ -133,13 +133,7 @@ public partial class AddLocalContentView : UserControl
         var files = e.Data.GetFiles();
         if (files != null)
         {
-            foreach (var file in files)
-            {
-                if (file?.Path?.LocalPath is { } path)
-                {
-                    await vm.ImportContentAsync(path);
-                }
-            }
+            await vm.ImportContentsAsync(files.Select(file => file?.Path?.LocalPath).OfType<string>());
         }
     }
 }

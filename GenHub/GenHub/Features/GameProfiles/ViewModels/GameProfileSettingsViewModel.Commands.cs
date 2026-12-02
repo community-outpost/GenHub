@@ -1587,7 +1587,7 @@ public partial class GameProfileSettingsViewModel
     {
         if (_localContentService == null || _contentStorageService == null)
         {
-            StatusMessage = "Content services unavailable";
+            StatusMessage = _localizationService?["GameProfiles.Status.ContentServicesUnavailable"] ?? "Content services unavailable";
             return;
         }
 
@@ -1645,7 +1645,7 @@ public partial class GameProfileSettingsViewModel
 
         if (_localContentService == null || _contentStorageService == null)
         {
-            StatusMessage = "Content services unavailable";
+            StatusMessage = _localizationService?["GameProfiles.Status.ContentServicesUnavailable"] ?? "Content services unavailable";
             return;
         }
 

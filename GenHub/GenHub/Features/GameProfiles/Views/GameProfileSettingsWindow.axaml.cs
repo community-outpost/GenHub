@@ -9,7 +9,6 @@ using GenHub.Core.Interfaces.Common;
 using GenHub.Features.GameProfiles.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Threading.Tasks;
 
 namespace GenHub.Features.GameProfiles.Views;
 
@@ -151,14 +150,6 @@ public partial class GameProfileSettingsWindow : GenHubWindow
         }
     }
 
-    private static async Task ImportAdminDropAsync(AddLocalContentViewModel dialog, string[] files)
-    {
-        foreach (var file in files)
-        {
-            await dialog.ImportContentAsync(file);
-        }
-    }
-
     private void OnAdminDrop(string[] files)
     {
         if (DataContext is not GameProfileSettingsViewModel viewModel)
@@ -167,7 +158,7 @@ public partial class GameProfileSettingsWindow : GenHubWindow
         }
 
         _ = viewModel.AddContentDialog is { } dialog
-            ? ImportAdminDropAsync(dialog, files)
+            ? dialog.ImportContentsAsync(files)
             : viewModel.ImportDroppedFilesAsync(files);
     }
 

@@ -88,6 +88,7 @@ public partial class AddLocalContentViewModel(
     private CancellationTokenSource? _cts;
     private bool _isContentTypeInferred = true;
     private bool _isSyncingSelection;
+    private bool _isCancelled;
 
     /// <summary>
     /// Gets or sets the name of the content.
@@ -435,6 +436,25 @@ public partial class AddLocalContentViewModel(
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Imports each path in order and stops once the dialog is cancelled.
+    /// </summary>
+    /// <param name="paths">The local paths to import.</param>
+    /// <param name="cancellationToken">Token to cancel the staging operation.</param>
+    /// <returns>A task representing the operation.</returns>
+    public async Task ImportContentsAsync(IEnumerable<string> paths, CancellationToken cancellationToken = default)
+    {
+        foreach (var path in paths)
+        {
+            if (_isCancelled)
+            {
+                return;
+            }
+
+            await ImportContentAsync(path, cancellationToken);
         }
     }
 
@@ -1081,6 +1101,7 @@ public partial class AddLocalContentViewModel(
     [RelayCommand]
     private void Cancel()
     {
+        _isCancelled = true;
         _cts?.Cancel();
         CleanupStaging();
         RequestClose?.Invoke(this, false);
