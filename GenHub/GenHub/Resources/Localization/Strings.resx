@@ -3283,33 +3283,6 @@ Applied: {2} / {3} applicable fixes.</value>
   <data name="GameProfiles.Window.SaveTooltip" xml:space="preserve">
     <value>Save changes and close</value>
   </data>
-  <data name="GameProfiles.LocalContent.DialogTitle" xml:space="preserve">
-    <value>Add Local Content</value>
-  </data>
-  <data name="GameProfiles.LocalContent.SelectedFolder" xml:space="preserve">
-    <value>Selected Folder</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentName" xml:space="preserve">
-    <value>Content Name</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentNameWatermark" xml:space="preserve">
-    <value>Enter name for this content...</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentType" xml:space="preserve">
-    <value>Content Type</value>
-  </data>
-  <data name="GameProfiles.LocalContent.PublisherNote" xml:space="preserve">
-    <value>Publisher will be set to 'Local Content'</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGame" xml:space="preserve">
-    <value>Target Game</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGameNote" xml:space="preserve">
-    <value>Which game version this content is designed for</value>
-  </data>
-  <data name="GameProfiles.LocalContent.AddContentButton" xml:space="preserve">
-    <value>Add Content</value>
-  </data>
   <data name="GameProfiles.Content.TabEnabled" xml:space="preserve">
     <value>Enabled</value>
   </data>
@@ -3332,10 +3305,10 @@ Applied: {2} / {3} applicable fixes.</value>
     <value>Add Content</value>
   </data>
   <data name="GameProfiles.Content.AddLocalButton" xml:space="preserve">
-    <value>Add Local Folder</value>
+    <value>Add Content</value>
   </data>
   <data name="GameProfiles.Content.AddLocalTooltip" xml:space="preserve">
-    <value>Import content from disk</value>
+    <value>Import files or folders from disk</value>
   </data>
   <data name="GameProfiles.Content.FilterGameLabel" xml:space="preserve">
     <value>Filter:</value>
@@ -4397,7 +4370,7 @@ This will modify game files and configuration settings at:
     <value>Catalog {0}</value>
   </data>
   <data name="Profiles.AddLocalContent.AddContentButton" xml:space="preserve">
-    <value>ADD CONTENT</value>
+    <value>Add Content</value>
   </data>
   <data name="Profiles.AddLocalContent.BrowseFiles" xml:space="preserve">
     <value>Browse Files</value>
@@ -4424,7 +4397,7 @@ This will modify game files and configuration settings at:
     <value>CONTENT PREVIEW</value>
   </data>
   <data name="Profiles.AddLocalContent.NameLabel" xml:space="preserve">
-    <value>NAME</value>
+    <value>Name</value>
   </data>
   <data name="Profiles.AddLocalContent.NameWatermark" xml:space="preserve">
     <value>e.g. My Awesome Mod</value>
@@ -4445,19 +4418,28 @@ This will modify game files and configuration settings at:
     <value>Select as main executable</value>
   </data>
   <data name="Profiles.AddLocalContent.SourceLabel" xml:space="preserve">
-    <value>SOURCE</value>
+    <value>Source</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
-    <value>Drag and drop archives or folders, or browse below.</value>
+    <value>Drag and drop files, archives, or folders, or browse below.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
-    <value>TARGET GAME</value>
+    <value>Target game</value>
   </data>
   <data name="Profiles.AddLocalContent.Title" xml:space="preserve">
-    <value>Import Content</value>
+    <value>Add Content</value>
   </data>
   <data name="Profiles.AddLocalContent.TypeLabel" xml:space="preserve">
-    <value>TYPE</value>
+    <value>Type</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeLabel" xml:space="preserve">
+    <value>Detected as</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeTip" xml:space="preserve">
+    <value>Inferred from the imported files. Change it if it is wrong.</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeChoiceLabel" xml:space="preserve">
+    <value>Subtype</value>
   </data>
   <data name="Profiles.AddLocalContent.NormalizeButton" xml:space="preserve">
     <value>Normalize to .big (Direct Launch)</value>
@@ -5905,7 +5887,7 @@ When you use **Copy Profile**, GenHub duplicates your profile's content configur
 1. **Checklist:** The Content page lists the mods, maps, patches, add-ons and tools installed for the profile's game. Checked items are part of the profile.
 2. **Removing:** Unchecking an item removes it from this profile only. It stays in your library.
 3. **Filter, Sort and Refresh:** Show only Mods, Maps, Addons or Tools, use the sort button to order it by name, release date or enabled items, or by type under All content, or refresh it after installing something new.
-4. **Add Local:** Link external folders or archives without copying them into GenHub.
+4. **Add Content:** Import files, folders, or archives from your drive into your library.
 
 The game installation and game client are chosen on the Game page.</value>
   </data>
@@ -6159,8 +6141,8 @@ Normalization runs safely in the staging area before registration, ensuring your
     <value>Add folders, ZIP archives, and executables as reusable content items.</value>
   </data>
   <data name="Info.Card.local-content.importing.DetailedContent" xml:space="preserve">
-    <value>**The Add Local workflow**
-Use the **Add Local** button in the profile Content tab or library view to register external files into GenHub:
+    <value>**The Add Content workflow**
+Use the **Add Content** button on the profile Content page to register files or folders into GenHub:
 
 * **Folders:** Select an unpacked mod directory or community tool folder on your drive.
 * **ZIP archives:** Select or drop an archive. GenHub extracts files into an isolated staging area for inspection.
@@ -6228,8 +6210,8 @@ Visit the **Downloads** tab to get recommended updates for modern hardware and o
 Already have mods or maps on your PC? Import them directly into GenHub:
 
 1. In any profile editor, select **Content** in the sidebar.
-2. Click **Add Local Folder** above the content list.
-3. Choose a folder, ZIP archive, or executable to register.
+2. Click **Add Content** above the content list.
+3. Choose files, a folder, a ZIP archive, or an executable to register.
 4. Check the box next to your imported item to enable it for that profile, then click **Save**. Imported game clients are listed on the **Game** page instead.</value>
   </data>
   <data name="Info.Card.quickstart.welcome.DetailedContent" xml:space="preserve">
@@ -17429,15 +17411,6 @@ Publish Tier 1 publisher definitions and Tier 2 catalogs whose release records c
   </data>
   <data name="GameProfiles.Settings.Notification.ContentUpdated.Message" xml:space="preserve">
     <value>'{0}' has been updated.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationError.Title" xml:space="preserve">
-    <value>Validation Error</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationNameRequired.Message" xml:space="preserve">
-    <value>Please enter a name for the content.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationFolderRequired.Message" xml:space="preserve">
-    <value>Please select a folder for the content.</value>
   </data>
   <data name="GameProfiles.Settings.Notification.ContentEnabled.Title" xml:space="preserve">
     <value>Content Enabled</value>

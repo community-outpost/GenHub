@@ -559,10 +559,7 @@ public static class DemoViewModelFactory
                null, // genLauncherNormalizationService
                null, // dialogService
                mockLogger,
-               mockSettingsLogger)
-            {
-                IsAddLocalContentDialogOpen = false,
-            };
+               mockSettingsLogger);
         }
     }
 
@@ -610,7 +607,6 @@ public static class DemoViewModelFactory
             mockSettingsLogger)
         {
             SelectedTabIndex = selectedTabIndex,
-            IsAddLocalContentDialogOpen = false,
         };
     }
 

@@ -84,6 +84,20 @@ public partial class GameProfileSettingsWindow : GenHubWindow
         {
             WindowState = WindowState.Maximized;
         }
+
+        GenHub.Infrastructure.Interop.AdminDragDropFix.Apply(this, OnAdminDrop);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnEscapePressed()
+    {
+        if (DataContext is GameProfileSettingsViewModel { AddContentDialog: { } dialog })
+        {
+            dialog.CancelCommand.Execute(null);
+            return;
+        }
+
+        base.OnEscapePressed();
     }
 
     /// <inheritdoc/>
@@ -134,6 +148,18 @@ public partial class GameProfileSettingsWindow : GenHubWindow
                 _savedHeight = height;
             }
         }
+    }
+
+    private void OnAdminDrop(string[] files)
+    {
+        if (DataContext is not GameProfileSettingsViewModel viewModel)
+        {
+            return;
+        }
+
+        _ = viewModel.AddContentDialog is { } dialog
+            ? dialog.ImportContentsAsync(files)
+            : viewModel.ImportDroppedFilesAsync(files);
     }
 
     private async void OnWindowActivated(object? sender, EventArgs e)

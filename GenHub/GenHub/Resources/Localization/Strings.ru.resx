@@ -3283,33 +3283,6 @@
   <data name="GameProfiles.Window.SaveTooltip" xml:space="preserve">
     <value>Сохранить изменения и закрыть</value>
   </data>
-  <data name="GameProfiles.LocalContent.DialogTitle" xml:space="preserve">
-    <value>Добавить локальный контент</value>
-  </data>
-  <data name="GameProfiles.LocalContent.SelectedFolder" xml:space="preserve">
-    <value>Выбранная папка</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentName" xml:space="preserve">
-    <value>Название контента</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentNameWatermark" xml:space="preserve">
-    <value>Введите название контента...</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentType" xml:space="preserve">
-    <value>Тип контента</value>
-  </data>
-  <data name="GameProfiles.LocalContent.PublisherNote" xml:space="preserve">
-    <value>Издатель будет указан как 'Локальный контент'</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGame" xml:space="preserve">
-    <value>Целевая игра</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGameNote" xml:space="preserve">
-    <value>Для какой версии игры предназначен этот контент</value>
-  </data>
-  <data name="GameProfiles.LocalContent.AddContentButton" xml:space="preserve">
-    <value>Добавить контент</value>
-  </data>
   <data name="GameProfiles.Content.TabEnabled" xml:space="preserve">
     <value>Включено</value>
   </data>
@@ -3332,10 +3305,10 @@
     <value>Добавить контент</value>
   </data>
   <data name="GameProfiles.Content.AddLocalButton" xml:space="preserve">
-    <value>Добавить локальную папку</value>
+    <value>Добавить контент</value>
   </data>
   <data name="GameProfiles.Content.AddLocalTooltip" xml:space="preserve">
-    <value>Импортировать контент с диска</value>
+    <value>Импортировать файлы или папки с диска</value>
   </data>
   <data name="GameProfiles.Content.FilterGameLabel" xml:space="preserve">
     <value>Фильтр:</value>
@@ -4397,7 +4370,7 @@
     <value>Каталог {0}</value>
   </data>
   <data name="Profiles.AddLocalContent.AddContentButton" xml:space="preserve">
-    <value>ДОБАВИТЬ КОНТЕНТ</value>
+    <value>Добавить контент</value>
   </data>
   <data name="Profiles.AddLocalContent.BrowseFiles" xml:space="preserve">
     <value>Обзор файлов</value>
@@ -4424,7 +4397,7 @@
     <value>ПРЕДПРОСМОТР КОНТЕНТА</value>
   </data>
   <data name="Profiles.AddLocalContent.NameLabel" xml:space="preserve">
-    <value>НАЗВАНИЕ</value>
+    <value>Название</value>
   </data>
   <data name="Profiles.AddLocalContent.NameWatermark" xml:space="preserve">
     <value>например, Мой отличный мод</value>
@@ -4445,19 +4418,28 @@
     <value>Выбрать как основной исполняемый файл</value>
   </data>
   <data name="Profiles.AddLocalContent.SourceLabel" xml:space="preserve">
-    <value>ИСТОЧНИК</value>
+    <value>Источник</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
-    <value>Перетащите архивы или папки, либо выберите файлы ниже.</value>
+    <value>Перетащите файлы, архивы или папки, либо выберите их ниже.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
-    <value>ЦЕЛЕВАЯ ИГРА</value>
+    <value>Целевая игра</value>
   </data>
   <data name="Profiles.AddLocalContent.Title" xml:space="preserve">
-    <value>Импорт контента</value>
+    <value>Добавить контент</value>
   </data>
   <data name="Profiles.AddLocalContent.TypeLabel" xml:space="preserve">
-    <value>ТИП</value>
+    <value>Тип</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeLabel" xml:space="preserve">
+    <value>Определено как</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeTip" xml:space="preserve">
+    <value>Определено по импортированным файлам. Измените, если это неверно.</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeChoiceLabel" xml:space="preserve">
+    <value>Подтип</value>
   </data>
   <data name="Profiles.AddLocalContent.NormalizeButton" xml:space="preserve">
     <value>Нормализовать в .big (Прямой запуск)</value>
@@ -5902,7 +5884,7 @@
 1. **Список:** Страница «Контент» показывает моды, карты, патчи, дополнения и инструменты, установленные для игры профиля. Отмеченные элементы входят в профиль.
 2. **Удаление:** Снятие отметки убирает элемент только из этого профиля. Он остаётся в вашей библиотеке.
 3. **Фильтр, сортировка и обновление:** Покажите только моды, карты, аддоны или инструменты, кнопкой сортировки упорядочьте его по названию, дате выпуска или включённым элементам, или по типу в разделе «Весь контент», или обновите его после установки нового.
-4. **Добавить локальный:** Подключение внешних папок или архивов без копирования в GenHub.
+4. **Добавить контент:** Импорт файлов, папок или архивов с диска в вашу библиотеку.
 
 Установка игры и игровой клиент выбираются на странице «Игра».</value>
   </data>
@@ -6147,8 +6129,8 @@ Generals Online предоставляет современный подбор �
   <data name="Info.Card.local-content.importing.DetailedContent" xml:space="preserve">
     <value>**Как импортировать собственные файлы:**
 
-1.  Откройте вкладку **Локальный контент**.
-2.  Нажмите кнопку **Импорт контента** и укажите исходный каталог или ZIP-архив.
+1.  Откройте страницу **Контент** в редакторе профиля.
+2.  Нажмите кнопку **Добавить контент** и укажите файлы, папку или ZIP-архив.
 3.  GenHub проанализирует структуру файлов, обнаружит архивы .big, исполняемые файлы и папки данных.
 4.  После подтверждения контент сохраняется в кэше CAS и становится доступен для включения в любой профиль.</value>
   </data>
@@ -6208,7 +6190,7 @@ GenHub подключается к файлам установленной иг�
 
 1. Перейдите во вкладку **Профили игры**.
 2. Нажмите кнопку **Редактировать профиль** (карандаш) на нужной карточке.
-3. Нажмите **Добавить локальный контент** и укажите папку с модом или ZIP-архив.
+3. Нажмите **Добавить контент** и выберите файлы, папку или ZIP-архив.
 4. Настройте порядок приоритета загрузки и запустите игру для проверки.</value>
   </data>
   <data name="Info.Card.quickstart.welcome.DetailedContent" xml:space="preserve">
@@ -17277,15 +17259,6 @@ GenHub сравнивает Exe CRC и INI CRC повтора с каталог�
   </data>
   <data name="GameProfiles.Settings.Notification.ContentUpdated.Message" xml:space="preserve">
     <value>«{0}» обновлено.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationError.Title" xml:space="preserve">
-    <value>Ошибка проверки</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationNameRequired.Message" xml:space="preserve">
-    <value>Введите имя содержимого.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationFolderRequired.Message" xml:space="preserve">
-    <value>Выберите папку для содержимого.</value>
   </data>
   <data name="GameProfiles.Settings.Notification.ContentEnabled.Title" xml:space="preserve">
     <value>Содержимое включено</value>

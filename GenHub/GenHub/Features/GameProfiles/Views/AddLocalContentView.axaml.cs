@@ -26,6 +26,14 @@ public partial class AddLocalContentView : UserControl
     }
 
     /// <summary>
+    /// Moves keyboard focus to the content name field.
+    /// </summary>
+    public void FocusFirstField()
+    {
+        this.FindControl<TextBox>("ContentNameTextBox")?.Focus();
+    }
+
+    /// <summary>
     /// Called when the view is attached to the visual tree.
     /// </summary>
     /// <param name="e">The event arguments.</param>
@@ -125,13 +133,7 @@ public partial class AddLocalContentView : UserControl
         var files = e.Data.GetFiles();
         if (files != null)
         {
-            foreach (var file in files)
-            {
-                if (file?.Path?.LocalPath is { } path)
-                {
-                    await vm.ImportContentAsync(path);
-                }
-            }
+            await vm.ImportContentsAsync(files.Select(file => file?.Path?.LocalPath).OfType<string>());
         }
     }
 }

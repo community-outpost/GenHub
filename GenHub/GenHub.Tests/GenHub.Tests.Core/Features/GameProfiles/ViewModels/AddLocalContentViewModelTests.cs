@@ -788,7 +788,7 @@ public class AddLocalContentViewModelTests : IDisposable
     }
 
     /// <summary>
-    /// Verifies that ImportContentAsync invokes IArchivePayloadProcessor when provided.
+    /// Verifies that ImportContentAsync extracts and normalizes through IArchivePayloadProcessor when provided.
     /// </summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
@@ -798,13 +798,6 @@ public class AddLocalContentViewModelTests : IDisposable
         File.WriteAllText(Path.Combine(tempDir, "mod.big"), "mod content");
 
         var archiveProcessorMock = new Mock<IArchivePayloadProcessor>();
-        archiveProcessorMock
-            .Setup(x => x.ProcessPayloadAsync(
-                It.IsAny<string>(),
-                It.IsAny<ContentType>(),
-                It.IsAny<GameType>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
 
         var vm = new AddLocalContentViewModel(
             _localContentServiceMock.Object,
@@ -821,7 +814,14 @@ public class AddLocalContentViewModelTests : IDisposable
         await vm.ImportContentAsync(tempDir);
 
         archiveProcessorMock.Verify(
-            x => x.ProcessPayloadAsync(
+            x => x.ExtractArchivesSafelyAsync(
+                It.IsAny<string>(),
+                ContentType.Mod,
+                null,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        archiveProcessorMock.Verify(
+            x => x.NormalizeDirectoryStructureAsync(
                 It.IsAny<string>(),
                 ContentType.Mod,
                 GameType.ZeroHour,
@@ -1183,11 +1183,10 @@ public class AddLocalContentViewModelTests : IDisposable
 
         var archiveProcessorMock = new Mock<IArchivePayloadProcessor>();
         archiveProcessorMock
-            .Setup(x => x.ProcessPayloadAsync(
+            .Setup(x => x.ExtractArchivesSafelyAsync(
                 It.IsAny<string>(),
-                It.IsAny<ContentType>(),
-                It.IsAny<GameType>(),
-                false,
+                It.IsAny<ContentType?>(),
+                It.IsAny<IProgress<ContentAcquisitionProgress>?>(),
                 It.IsAny<CancellationToken>()))
             .Throws(new OperationCanceledException());
 
@@ -1221,6 +1220,57 @@ public class AddLocalContentViewModelTests : IDisposable
         cts.Cancel();
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => vm.ImportContentAsync(tempDir, cts.Token));
+    }
+
+    /// <summary>
+    /// Verifies that cancelling the dialog during a multi-path import stops the remaining paths.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Fact]
+    public async Task ImportContentsAsync_WhenDialogCancelledMidImport_SkipsRemainingPaths()
+    {
+        var firstDir = CreateTempDirectory();
+        var secondDir = CreateTempDirectory();
+        File.WriteAllText(Path.Combine(firstDir, "first.txt"), "data");
+        File.WriteAllText(Path.Combine(secondDir, "second.txt"), "data");
+
+        var vm = CreateViewModel();
+        _normalizationServiceMock
+            .Setup(x => x.DetectGenLauncherFilesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback(() => vm.CancelCommand.Execute(null))
+            .ReturnsAsync(new GenLauncherDetectionResult());
+
+        await vm.ImportContentsAsync([firstDir, secondDir]);
+
+        _normalizationServiceMock.Verify(
+            x => x.DetectGenLauncherFilesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>
+    /// Verifies that cancelling the dialog while browsed files import stops the remaining files.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Fact]
+    public async Task BrowseFileCommand_WhenDialogCancelledMidImport_SkipsRemainingFilesAsync()
+    {
+        var firstDir = CreateTempDirectory();
+        var secondDir = CreateTempDirectory();
+        File.WriteAllText(Path.Combine(firstDir, "first.txt"), "data");
+        File.WriteAllText(Path.Combine(secondDir, "second.txt"), "data");
+
+        var vm = CreateViewModel();
+        vm.BrowseFileAction = () => Task.FromResult<IReadOnlyList<string>?>([firstDir, secondDir]);
+        _normalizationServiceMock
+            .Setup(x => x.DetectGenLauncherFilesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback(() => vm.CancelCommand.Execute(null))
+            .ReturnsAsync(new GenLauncherDetectionResult());
+
+        await vm.BrowseFileCommand.ExecuteAsync(null);
+
+        _normalizationServiceMock.Verify(
+            x => x.DetectGenLauncherFilesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     /// <summary>

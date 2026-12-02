@@ -227,19 +227,8 @@ public partial class GameProfileSettingsViewModel
     private GameType _gameTypeFilter = Core.Models.Enums.GameType.ZeroHour;
 
     [ObservableProperty]
-    private bool _isAddLocalContentDialogOpen;
-
-    [ObservableProperty]
-    private string _localContentName = string.Empty;
-
-    [ObservableProperty]
-    private string _localContentDirectoryPath = string.Empty;
-
-    [ObservableProperty]
-    private ContentType _selectedLocalContentType = ContentType.Addon;
-
-    [ObservableProperty]
-    private GameType _selectedLocalGameType = Core.Models.Enums.GameType.ZeroHour;
+    [NotifyPropertyChangedFor(nameof(IsAddContentDialogOpen))]
+    private AddLocalContentViewModel? _addContentDialog;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEditImmutableMetadata))]

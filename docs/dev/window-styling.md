@@ -140,11 +140,12 @@ private void MaximizeButton_Click(object? sender, RoutedEventArgs e)
 | `MainWindow` | Primary application shell | `Full` | `True` | `OnTitleBarPointerPressed` |
 | `GameProfileSettingsWindow` | Profile configuration editor | `Full` | `True` | `OnHeaderPointerPressed` |
 | `UpdateNotificationWindow` | Velopack update dialog | `Full` | `True` | `TitleBar_PointerPressed` |
-| `AddLocalContentWindow` | Content importer dialog | `Full` | `True` | `OnTitleBarPointerPressed` |
 | `GenericMessageWindow` | Modal message/announcement dialog | `None` | `False` | Drag anywhere (`OnPointerPressed`) |
 | `ConfirmationDialogWindow` | Modal confirmation dialog | `None` | `False` | Drag anywhere (`OnPointerPressed`) |
 | `UpdateOptionDialogWindow` | Modal update option dialog | `None` | `False` | Modal centered |
 | `SetupWizardView` | First-run wizard dialog | `None` | `False` | Modal centered |
+
+The Add Content dialog is not a window. `AddContentDialogOverlay` shows it over `GameProfileSettingsWindow` on a dimmed backdrop.
 
 ---
 

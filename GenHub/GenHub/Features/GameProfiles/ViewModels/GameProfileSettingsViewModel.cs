@@ -94,6 +94,7 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     private readonly List<string> _originalEnabledContentIds = [];
     private readonly HashSet<string> _profilesWithIncompleteSteamLaunchPatch = [];
     private readonly SemaphoreSlim _loadContentSemaphore = new(1, 1);
+    private Action? _cancelAddContentDialogClaim;
     private GameProfile? _originalProfile; // skipcq: CS-R1137
     private UpdateProfileRequest? _originalGameSettings; // skipcq: CS-R1137
     private bool _originalUseSteamLaunch = true; // skipcq: CS-R1137
@@ -202,31 +203,6 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     ];
 
     /// <summary>
-    /// Gets the list of available game types for local content.
-    /// </summary>
-    public static IReadOnlyList<GameType> AvailableLocalGameTypes { get; } =
-    [
-        Core.Models.Enums.GameType.Generals,
-        Core.Models.Enums.GameType.ZeroHour,
-    ];
-
-    /// <summary>
-    /// Gets the list of allowed content types for local identification.
-    /// </summary>
-    public static IReadOnlyList<ContentType> AllowedLocalContentTypes { get; } =
-    [
-        ContentType.Mod,
-        ContentType.GameClient,
-        ContentType.Executable,
-        ContentType.ModdingTool,
-        ContentType.Patch,
-        ContentType.Addon,
-        ContentType.Map,
-        ContentType.MapPack,
-        ContentType.Mission,
-    ];
-
-    /// <summary>
     /// Gets the notification manager for local window notifications.
     /// </summary>
     public NotificationManagerViewModel NotificationManager { get; }
@@ -240,6 +216,11 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     /// Gets a value indicating whether the current profile can be shared (i.e. is already saved and has an ID).
     /// </summary>
     public bool CanShareProfile => !string.IsNullOrEmpty(CurrentProfileId);
+
+    /// <summary>
+    /// Gets a value indicating whether the Add Content dialog is shown over the settings window.
+    /// </summary>
+    public bool IsAddContentDialogOpen => AddContentDialog != null;
 
     /// <summary>
     /// Gets the notifications shown in this window. Tests observe it to check warnings.
@@ -312,6 +293,9 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     /// </summary>
     public void CancelPendingOperations()
     {
+        _cancelAddContentDialogClaim?.Invoke();
+        AddContentDialog?.CancelCommand.Execute(null);
+
         foreach (var cancel in _pendingInstallCancellations.ToList())
         {
             cancel();

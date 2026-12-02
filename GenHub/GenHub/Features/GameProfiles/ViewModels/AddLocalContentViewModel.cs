@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -69,11 +70,25 @@ public partial class AddLocalContentViewModel(
         ContentType.Mission,
     ];
 
+    /// <summary>
+    /// Gets the categories offered by the dialog: the Content page groups, then game clients.
+    /// </summary>
+    public static IReadOnlyList<AddContentCategory> ContentCategories { get; } =
+    [
+        .. Enum.GetValues<ProfileContentGroup>().Select(group => new AddContentCategory(
+            group,
+            [.. GameProfileSettingsViewModel.ProfileContentGroupTypes[group].Where(AllowedContentTypes.Contains)])),
+        new AddContentCategory(null, [ContentType.GameClient]),
+    ];
+
     private readonly ILocalizationService? _localizationService = localizationService ?? LocalizationConverterHelper.ResolveLocalizationService();
     private readonly string _stagingPath = Path.Combine(Path.GetTempPath(), "GenHub_Staging_" + Guid.NewGuid());
     private string? _originalManifestId;
     private string? _pendingEntryPoint;
     private CancellationTokenSource? _cts;
+    private bool _isContentTypeInferred = true;
+    private bool _isSyncingSelection;
+    private bool _isCancelled;
 
     /// <summary>
     /// Gets or sets the name of the content.
@@ -95,10 +110,22 @@ public partial class AddLocalContentViewModel(
     private bool _isSourceZip;
 
     /// <summary>
-    /// Gets or sets the selected content type.
+    /// Gets or sets the selected content category.
     /// </summary>
     [ObservableProperty]
-    private ContentType _selectedContentType = ContentType.Mod; // Default to Mod as requested
+    private AddContentCategory _selectedCategory = ContentCategories[0];
+
+    /// <summary>
+    /// Gets or sets the exact content type stored in the manifest, inferred from the files unless the user picks one.
+    /// </summary>
+    [ObservableProperty]
+    private ContentType _selectedContentType = ContentType.Mod;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the subtype was inferred from imported files rather than picked.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isContentTypeDetected;
 
     /// <summary>
     /// Gets or sets the selected game type.
@@ -227,7 +254,7 @@ public partial class AddLocalContentViewModel(
     internal string StagingPath => _stagingPath;
 
     /// <summary>
-    /// Event triggered when the window should be closed.
+    /// Event triggered when the dialog should be closed.
     /// </summary>
     public event EventHandler<bool>? RequestClose;
 
@@ -260,8 +287,9 @@ public partial class AddLocalContentViewModel(
     /// Loads existing content for editing.
     /// </summary>
     /// <param name="item">The item to load.</param>
+    /// <param name="cancellationToken">Token to cancel loading the content.</param>
     /// <returns>A task representing the operation.</returns>
-    public async Task LoadFromManifestAsync(ContentDisplayItem item)
+    public async Task LoadFromManifestAsync(ContentDisplayItem item, CancellationToken cancellationToken = default)
     {
         if (contentStorageService == null)
         {
@@ -297,7 +325,7 @@ public partial class AddLocalContentViewModel(
             var result = await contentStorageService.RetrieveContentAsync(
                 Core.Models.Manifest.ManifestId.Create(_originalManifestId),
                 _stagingPath,
-                _cts?.Token ?? CancellationToken.None);
+                cancellationToken);
 
             if (result.Success)
             {
@@ -308,6 +336,10 @@ public partial class AddLocalContentViewModel(
             {
                 StatusMessage = GetLocalizedString("Profiles.AddLocalContent.StatusLoadFailed", "Failed to load content: {0}", result.FirstError ?? string.Empty);
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -407,6 +439,25 @@ public partial class AddLocalContentViewModel(
         }
     }
 
+    /// <summary>
+    /// Imports each path in order and stops once the dialog is cancelled.
+    /// </summary>
+    /// <param name="paths">The local paths to import.</param>
+    /// <param name="cancellationToken">Token to cancel the staging operation.</param>
+    /// <returns>A task representing the operation.</returns>
+    public async Task ImportContentsAsync(IEnumerable<string> paths, CancellationToken cancellationToken = default)
+    {
+        foreach (var path in paths)
+        {
+            if (_isCancelled)
+            {
+                return;
+            }
+
+            await ImportContentAsync(path, cancellationToken);
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -431,6 +482,20 @@ public partial class AddLocalContentViewModel(
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// Re-infers the subtype after a category change is raised, so the subtype list already shows the new category.
+    /// </summary>
+    /// <param name="e">The event arguments.</param>
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(SelectedCategory) && !_isSyncingSelection)
+        {
+            _isContentTypeInferred = true;
+            ApplyInferredContentType();
+        }
     }
 
     private static bool RequiresExecutable(ContentType contentType) =>
@@ -645,12 +710,7 @@ public partial class AddLocalContentViewModel(
 
         if (archivePayloadProcessor != null)
         {
-            await archivePayloadProcessor.ProcessPayloadAsync(
-                _stagingPath,
-                SelectedContentType,
-                SelectedGameType,
-                normalizeInactiveArchives: false,
-                cancellationToken: cancellationToken);
+            await ProcessStagedPayloadAsync(archivePayloadProcessor, cancellationToken);
         }
         else if (Path.GetExtension(filePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
         {
@@ -695,15 +755,24 @@ public partial class AddLocalContentViewModel(
 
         if (archivePayloadProcessor != null)
         {
-            await archivePayloadProcessor.ProcessPayloadAsync(
-                _stagingPath,
-                SelectedContentType,
-                SelectedGameType,
-                normalizeInactiveArchives: false,
-                cancellationToken: cancellationToken);
+            await ProcessStagedPayloadAsync(archivePayloadProcessor, cancellationToken);
         }
 
         return true;
+    }
+
+    private async Task ProcessStagedPayloadAsync(IArchivePayloadProcessor processor, CancellationToken cancellationToken)
+    {
+        await processor.ExtractArchivesSafelyAsync(_stagingPath, SelectedContentType, progress: null, cancellationToken);
+
+        // Map and mission layouts are normalized differently, so the subtype is inferred before normalizing.
+        ApplyInferredContentType();
+        await processor.NormalizeDirectoryStructureAsync(
+            _stagingPath,
+            SelectedContentType,
+            SelectedGameType,
+            normalizeInactiveArchives: false,
+            cancellationToken);
     }
 
     private async Task<bool> ConfirmFileCollisionAsync(string path, string destFile)
@@ -891,11 +960,7 @@ public partial class AddLocalContentViewModel(
             var paths = await BrowseFileAction();
             if (paths is { Count: > 0 })
             {
-                foreach (var path in paths)
-                {
-                    // Dialog cancellation flows through the view model's own source; no caller token applies.
-                    await ImportContentAsync(path, CancellationToken.None);
-                }
+                await ImportContentsAsync(paths, CancellationToken.None);
             }
         }
     }
@@ -1032,6 +1097,7 @@ public partial class AddLocalContentViewModel(
     [RelayCommand]
     private void Cancel()
     {
+        _isCancelled = true;
         _cts?.Cancel();
         CleanupStaging();
         RequestClose?.Invoke(this, false);
@@ -1321,6 +1387,7 @@ public partial class AddLocalContentViewModel(
             }
 
             ExecutableCount = CountExecutables(FileTree);
+            ApplyInferredContentType();
 
             // Reselect previously selected executable or auto-select first if content type requires it
             if (RequiresExecutable(SelectedContentType))
@@ -1431,6 +1498,13 @@ public partial class AddLocalContentViewModel(
 
     partial void OnSelectedContentTypeChanged(ContentType value)
     {
+        if (!_isSyncingSelection)
+        {
+            _isContentTypeInferred = false;
+            IsContentTypeDetected = false;
+            SyncCategoryWith(value);
+        }
+
         OnPropertyChanged(nameof(ShowExecutableSelection));
         OnPropertyChanged(nameof(PreviewIdleText));
 
@@ -1501,6 +1575,51 @@ public partial class AddLocalContentViewModel(
         {
             SelectedExecutableItem = item;
             logger?.LogInformation("Selected executable: {Name}", item.Name);
+        }
+    }
+
+    private void ApplyInferredContentType()
+    {
+        if (!_isContentTypeInferred)
+        {
+            IsContentTypeDetected = false;
+            return;
+        }
+
+        IsContentTypeDetected = Directory.Exists(_stagingPath) && Directory.EnumerateFileSystemEntries(_stagingPath).Any();
+        var inferred = AddContentTypeInference.Infer(SelectedCategory, _stagingPath, SourcePath);
+        _isSyncingSelection = true;
+        try
+        {
+            SelectedContentType = inferred;
+        }
+        finally
+        {
+            _isSyncingSelection = false;
+        }
+    }
+
+    private void SyncCategoryWith(ContentType contentType)
+    {
+        if (SelectedCategory.ContentTypes.Contains(contentType))
+        {
+            return;
+        }
+
+        var category = ContentCategories.FirstOrDefault(c => c.ContentTypes.Contains(contentType));
+        if (category == null)
+        {
+            return;
+        }
+
+        _isSyncingSelection = true;
+        try
+        {
+            SelectedCategory = category;
+        }
+        finally
+        {
+            _isSyncingSelection = false;
         }
     }
 

@@ -154,8 +154,8 @@ public class DefaultInfoContentProvider : IInfoContentProvider
                     Already have mods or maps on your PC? Import them directly into GenHub:
 
                     1. In any profile editor, switch to the **Content** tab.
-                    2. Click **Add Local** in the bottom-right corner.
-                    3. Choose a folder, ZIP archive, or executable to register.
+                    2. Click **Add Content** above the content list.
+                    3. Choose files, a folder, a ZIP archive, or an executable to register.
                     4. Check the box next to your imported item to enable it for that profile.
                     """,
                     Actions =
@@ -597,7 +597,7 @@ public class DefaultInfoContentProvider : IInfoContentProvider
                     1. **Checklist:** The Content page lists the mods, maps, patches, add-ons and tools installed for the profile's game. Checked items are part of the profile.
                     2. **Removing:** Unchecking an item removes it from this profile only. It stays in your library.
                     3. **Filter, Sort and Refresh:** Show only Mods, Maps, Addons or Tools, use the sort button to order it by name, release date or enabled items, or by type under All content, or refresh it after installing something new.
-                    4. **Add Local:** Link external folders or archives without copying them into GenHub.
+                    4. **Add Content:** Import files, folders, or archives from your drive into your library.
 
                     The game installation and game client are chosen on the Game page.
                     """,
@@ -789,8 +789,8 @@ public class DefaultInfoContentProvider : IInfoContentProvider
                     Type = InfoCardType.Concept,
                     IsExpandable = true,
                     DetailedContent = """
-                    **The Add Local workflow**
-                    Use the **Add Local** button in the profile Content tab or library view to register external files into GenHub:
+                    **The Add Content workflow**
+                    Use the **Add Content** button on the profile Content page to register files or folders into GenHub:
 
                     * **Folders:** Select an unpacked mod directory or community tool folder on your drive.
                     * **ZIP archives:** Select or drop an archive. GenHub extracts files into an isolated staging area for inspection.

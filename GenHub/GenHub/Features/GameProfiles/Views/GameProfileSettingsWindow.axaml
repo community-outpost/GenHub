@@ -4,7 +4,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:GenHub.Features.GameProfiles.ViewModels"
         xmlns:views="clr-namespace:GenHub.Features.GameProfiles.Views"
-        xmlns:conv="clr-namespace:GenHub.Infrastructure.Converters"
         xmlns:notifications="clr-namespace:GenHub.Features.Notifications.Views"
         xmlns:localization="clr-namespace:GenHub.Common.Markup;assembly=GenHub"
         xmlns:controls="clr-namespace:GenHub.Common.Controls"
@@ -23,15 +22,11 @@
         ExtendClientAreaChromeHints="NoChrome"
         ExtendClientAreaTitleBarHeightHint="-1">
 
-    <Window.Resources>
-        <conv:ThemeBorderConverter x:Key="ThemeBorderConverter" />
-    </Window.Resources>
-
     <Border Background="{DynamicResource SurfaceBackgroundBrush}"
             BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="1">
         <Panel>
-            <Grid ColumnDefinitions="240,*">
+            <Grid ColumnDefinitions="240,*" IsEnabled="{Binding !IsAddContentDialogOpen}">
                 <Border Grid.Column="0" PointerPressed="OnHeaderPointerPressed" Background="Transparent">
                     <views:GameProfileSettingsSidebarView />
                 </Border>
@@ -85,100 +80,7 @@
                 </Grid>
             </Grid>
 
-            <!-- Add Local Content Dialog -->
-            <Border
-                    IsVisible="{Binding IsAddLocalContentDialogOpen}"
-                    Background="#CC000000"
-                    ZIndex="1002">
-                <Border Background="{DynamicResource SurfaceElevatedBrush}"
-                        BorderBrush="{Binding ColorValue, Converter={StaticResource ThemeBorderConverter}, Mode=OneWay}"
-                        BorderThickness="2"
-                        CornerRadius="16"
-                        Width="420"
-                        Padding="24"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Center"
-                        TextElement.Foreground="White">
-                    <StackPanel Spacing="16">
-                        <!-- Header -->
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <PathIcon Data="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z" Width="20" Height="20" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.DialogTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        </StackPanel>
-
-                        <!-- Selected Folder -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.SelectedFolder}" FontSize="12" Opacity="0.8" />
-                            <Border Background="#15FFFFFF" CornerRadius="6" Padding="10,8">
-                                <TextBlock Text="{Binding LocalContentDirectoryPath}"
-                                           FontSize="11"
-                                           TextTrimming="CharacterEllipsis"
-                                           ToolTip.Tip="{Binding LocalContentDirectoryPath}" />
-                            </Border>
-                        </StackPanel>
-
-                        <!-- Content Name -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.ContentName}" FontSize="12" Opacity="0.8" />
-                            <TextBox Classes="form-field" Text="{Binding LocalContentName, Mode=TwoWay}"
-                                     Watermark="{localization:Localize GameProfiles.LocalContent.ContentNameWatermark}" />
-                        </StackPanel>
-
-                        <!-- Content Type -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.ContentType}" FontSize="12" Opacity="0.8" />
-                            <ComboBox Classes="form-field" ItemsSource="{x:Static vm:GameProfileSettingsViewModel.AllowedLocalContentTypes}"
-                                      SelectedItem="{Binding SelectedLocalContentType}"
-                                      HorizontalAlignment="Stretch">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.PublisherNote}"
-                                       FontSize="10" Opacity="0.6" FontStyle="Italic" />
-                        </StackPanel>
-
-                        <!-- Game Type Selection - Always visible -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.TargetGame}" FontSize="12" Opacity="0.8" />
-                            <ComboBox Classes="form-field" ItemsSource="{x:Static vm:GameProfileSettingsViewModel.AvailableLocalGameTypes}"
-                                      SelectedItem="{Binding SelectedLocalGameType}"
-                                      HorizontalAlignment="Stretch">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Converter={x:Static conv:GameTypeDisplayConverter.Instance}}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{localization:Localize GameProfiles.LocalContent.TargetGameNote}"
-                                       FontSize="10" Opacity="0.6" FontStyle="Italic" />
-                        </StackPanel>
-
-                        <!-- Action Buttons -->
-                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,0">
-                            <Button
-                                    Grid.Column="1"
-                                    Content="{localization:Localize Common.Cancel}"
-                                    Command="{Binding CancelAddLocalContentCommand}"
-                                    Margin="0,0,12,0"
-                                    Classes="action-secondary"
-                                    MinWidth="90"/>
-                            <Button
-                                    Grid.Column="2"
-                                    Command="{Binding ConfirmAddLocalContentCommand}"
-                                    Classes="action-primary"
-                                    MinWidth="130">
-                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                    <PathIcon Data="{StaticResource ConfirmationCheckIcon}"    VerticalAlignment="Center"/>
-                                    <TextBlock Text="{localization:Localize GameProfiles.LocalContent.AddContentButton}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-            </Border>
+            <views:AddContentDialogOverlay ZIndex="1002" />
 
             <!-- Loading overlay -->
             <Border

@@ -381,4 +381,9 @@ public static class ContentConstants
     /// Structured media type suffixes that indicate descriptor documents.
     /// </summary>
     public static readonly string[] SizeProbeDescriptorMediaTypeSuffixes = ["+json", "+xml"];
+
+    /// <summary>
+    /// Source name tokens that classify imported add-on content as a patch.
+    /// </summary>
+    public static readonly string[] PatchKeywords = ["patch", "patches"];
 }
