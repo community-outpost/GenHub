@@ -3391,9 +3391,6 @@
   <data name="GameProfiles.General.ThemeCustomization" xml:space="preserve">
     <value>تخصيص السمة</value>
   </data>
-  <data name="GameProfiles.General.PrimaryColor" xml:space="preserve">
-    <value>اللون الأساسي للواجهة</value>
-  </data>
   <data name="GameProfiles.Navigation.General" xml:space="preserve">
     <value>عام</value>
   </data>
@@ -3714,96 +3711,6 @@
   </data>
   <data name="GameSettings.Go.GameSpyIpWatermark" xml:space="preserve">
     <value>أدخل عنوان IP أو النطاق لـ GameSpy...</value>
-  </data>
-  <data name="Theme.Color.Red" xml:space="preserve">
-    <value>أحمر</value>
-  </data>
-  <data name="Theme.Color.Pink" xml:space="preserve">
-    <value>وردي</value>
-  </data>
-  <data name="Theme.Color.DeepPink" xml:space="preserve">
-    <value>وردي غامق</value>
-  </data>
-  <data name="Theme.Color.Purple" xml:space="preserve">
-    <value>أرجواني</value>
-  </data>
-  <data name="Theme.Color.DeepPurple" xml:space="preserve">
-    <value>أرجواني غامق</value>
-  </data>
-  <data name="Theme.Color.Indigo" xml:space="preserve">
-    <value>نيلي</value>
-  </data>
-  <data name="Theme.Color.DeepIndigo" xml:space="preserve">
-    <value>نيلي داكن</value>
-  </data>
-  <data name="Theme.Color.Blue" xml:space="preserve">
-    <value>أزرق</value>
-  </data>
-  <data name="Theme.Color.DarkBlue" xml:space="preserve">
-    <value>أزرق داكن</value>
-  </data>
-  <data name="Theme.Color.LightBlue" xml:space="preserve">
-    <value>أزرق فاتح</value>
-  </data>
-  <data name="Theme.Color.CyanBlue" xml:space="preserve">
-    <value>أزرق سماوي</value>
-  </data>
-  <data name="Theme.Color.MediumBlue" xml:space="preserve">
-    <value>أزرق متوسط</value>
-  </data>
-  <data name="Theme.Color.Cyan" xml:space="preserve">
-    <value>سماوي</value>
-  </data>
-  <data name="Theme.Color.DarkCyan" xml:space="preserve">
-    <value>سماوي داكن</value>
-  </data>
-  <data name="Theme.Color.Teal" xml:space="preserve">
-    <value>أزرق مخضر</value>
-  </data>
-  <data name="Theme.Color.DarkTeal" xml:space="preserve">
-    <value>أزرق مخضر داكن</value>
-  </data>
-  <data name="Theme.Color.Green" xml:space="preserve">
-    <value>أخضر</value>
-  </data>
-  <data name="Theme.Color.DarkGreen" xml:space="preserve">
-    <value>أخضر داكن</value>
-  </data>
-  <data name="Theme.Color.LightGreen" xml:space="preserve">
-    <value>أخضر فاتح</value>
-  </data>
-  <data name="Theme.Color.OliveGreen" xml:space="preserve">
-    <value>أخضر زيتي</value>
-  </data>
-  <data name="Theme.Color.Lime" xml:space="preserve">
-    <value>ليموني</value>
-  </data>
-  <data name="Theme.Color.Yellow" xml:space="preserve">
-    <value>أصفر</value>
-  </data>
-  <data name="Theme.Color.Amber" xml:space="preserve">
-    <value>كهرماني</value>
-  </data>
-  <data name="Theme.Color.Orange" xml:space="preserve">
-    <value>برتقالي</value>
-  </data>
-  <data name="Theme.Color.DarkOrange" xml:space="preserve">
-    <value>برتقالي داكن</value>
-  </data>
-  <data name="Theme.Color.DeepOrange" xml:space="preserve">
-    <value>برتقالي عميق</value>
-  </data>
-  <data name="Theme.Color.DarkOrangeRed" xml:space="preserve">
-    <value>أحمر برتقالي داكن</value>
-  </data>
-  <data name="Theme.Color.Brown" xml:space="preserve">
-    <value>بني</value>
-  </data>
-  <data name="Theme.Color.BlueGrey" xml:space="preserve">
-    <value>رمادي مزرق</value>
-  </data>
-  <data name="Theme.Color.DarkGrey" xml:space="preserve">
-    <value>رمادي داكن</value>
   </data>
   <data name="Tools.Dialog.PluginFileType" xml:space="preserve">
     <value>تجميعة ملحقات الأدوات</value>
@@ -6019,17 +5926,17 @@
 تحدد صفحة اللعبة نسخة اللعبة المكتشفة التي يشغلها الملف (Steam أو EA App أو القرص) وعميل اللعبة الذي يستخدمه. يستخدم الملف نسخة واحدة وعميلاً واحداً. إذا كان اختيار نسخة للعبة الأخرى سيزيل محتوى مخصصاً للعبة الحالية، يطلب GenHub التأكيد أولاً، ثم يزيل ذلك المحتوى.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.Title" xml:space="preserve">
-    <value>الأيقونات والأغلفة ولون السمة</value>
+    <value>الأيقونات والأغلفة</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.Content" xml:space="preserve">
     <value>الهوية المرئية لبطاقة الملف.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.DetailedContent" xml:space="preserve">
     <value>**الأيقونات والأغلفة:**
-اختر أيقونة وغلافاً من المعارض المدمجة، أو استخدم استعراض للإشارة إلى ملفات صور خاصة بك. تمثل الأيقونة الملف في القوائم والاختصارات؛ ويملأ الغلاف ترويسة بطاقة الملف.
+اختر أيقونة وغلاف Generals أو Zero Hour، أو استخدم استعراض للإشارة إلى ملفات صور خاصة بك. تمثل الأيقونة الملف في القوائم والاختصارات؛ ويملأ الغلاف ترويسة بطاقة الملف.
 
-**لون السمة:**
-تحدد شبكة الألوان لون تمييز الملف، ويُطبق على ترويسة المحرر وبطاقة الملف. زر النرد بجانب حفظ يختار لوناً عشوائياً.</value>
+**اللون:**
+تستخدم الملفات لون التمييز المختار في الإعدادات. تحتفظ ملفات Generals Online وThe Super Hackers وCommunity Outpost بلون علامتها الخاص.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-launch.Title" xml:space="preserve">
     <value>استراتيجية مساحة العمل ووسائط التشغيل</value>
@@ -9748,17 +9655,8 @@
   <data name="GameProfiles.Resources.IconFormat" xml:space="preserve">
     <value>أيقونة {0}</value>
   </data>
-  <data name="GameProfiles.Resources.LogoFormat" xml:space="preserve">
-    <value>شعار {0}</value>
-  </data>
   <data name="GameProfiles.Resources.CoverFormat" xml:space="preserve">
     <value>غلاف {0}</value>
-  </data>
-  <data name="GameProfiles.Resources.CoverAltFormat" xml:space="preserve">
-    <value>غلاف {0} (بديل)</value>
-  </data>
-  <data name="GameProfiles.Resources.DefaultBackground" xml:space="preserve">
-    <value>الخلفية الافتراضية</value>
   </data>
   <data name="GameProfiles.Launcher.Notify.SelectProfileFileFailedFormat" xml:space="preserve">
     <value>فشل تحديد ملف التعريف: {0}</value>

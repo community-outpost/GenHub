@@ -466,8 +466,8 @@ public class GameClientProfileService(
     private static string GetIconPathForGame(GameType gameType)
     {
         var gameIcon = gameType == GameType.Generals
-            ? UriConstants.GeneralsIconFilename
-            : UriConstants.ZeroHourIconFilename;
+            ? UriConstants.GeneralsProfileIconFilename
+            : UriConstants.ZeroHourProfileIconFilename;
 
         return $"{UriConstants.AvarUriScheme}GenHub{UriConstants.IconsBasePath}/{gameIcon}";
     }
@@ -493,8 +493,8 @@ public class GameClientProfileService(
         }
 
         var gameCover = gameType == GameType.Generals
-            ? UriConstants.GeneralsCoverFilename
-            : UriConstants.ZeroHourCoverFilename;
+            ? UriConstants.GeneralsProfileCoverFilename
+            : UriConstants.ZeroHourProfileCoverFilename;
 
         return $"{UriConstants.AvarUriScheme}GenHub{UriConstants.CoversBasePath}/{gameCover}";
     }

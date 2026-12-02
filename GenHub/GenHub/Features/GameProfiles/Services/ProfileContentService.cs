@@ -657,12 +657,13 @@ public sealed class ProfileContentService(
 
     /// <summary>
     /// Gets the cover image path for a profile based on the publisher of the content it was
-    /// created from. Known publishers get their faction cover; everything else randomly picks
-    /// one of the generic Generals/Zero Hour covers.
+    /// created from. Known publishers get their faction cover; everything else gets the
+    /// default cover for its game.
     /// </summary>
     /// <param name="publisherType">The publisher type of the content being added.</param>
+    /// <param name="gameType">The target game type.</param>
     /// <returns>An avares:// URI to the cover image.</returns>
-    private static string GetCoverPathForPublisher(string? publisherType)
+    private static string GetCoverPathForPublisher(string? publisherType, GameType gameType)
     {
         var baseUri = $"{UriConstants.AvarUriScheme}GenHub{UriConstants.CoversBasePath}";
 
@@ -684,15 +685,10 @@ public sealed class ProfileContentService(
             }
         }
 
-        // Unknown publishers: pick randomly from the generic covers.
-        var genericCovers = new[]
-        {
-            $"{baseUri}/{UriConstants.GeneralsCoverFilename}",
-            $"{baseUri}/generals-cover-2.png",
-            $"{baseUri}/{UriConstants.ZeroHourCoverFilename}",
-        };
-        var index = Random.Shared.Next(genericCovers.Length);
-        return genericCovers[index];
+        var gameCover = gameType == GameType.Generals
+            ? UriConstants.GeneralsProfileCoverFilename
+            : UriConstants.ZeroHourProfileCoverFilename;
+        return $"{baseUri}/{gameCover}";
     }
 
     /// <summary>
@@ -703,8 +699,8 @@ public sealed class ProfileContentService(
     private static string GetIconPathForGame(GameType gameType)
     {
         var gameIcon = gameType == GameType.Generals
-            ? UriConstants.GeneralsIconFilename
-            : UriConstants.ZeroHourIconFilename;
+            ? UriConstants.GeneralsProfileIconFilename
+            : UriConstants.ZeroHourProfileIconFilename;
 
         return $"{UriConstants.AvarUriScheme}GenHub{UriConstants.IconsBasePath}/{gameIcon}";
     }
@@ -1066,7 +1062,7 @@ public sealed class ProfileContentService(
             ThemeColor = manifest.Metadata?.ThemeColor ?? GetThemeColorForPublisher(manifest.Publisher?.PublisherType, manifest.TargetGame),
             IconPath = PublisherInfoConstants.GetPublisherLogo(manifest.Publisher?.PublisherType ?? manifest.Publisher?.Name, $"{manifest.Id} {manifest.Name}")
                        ?? (manifest.Metadata?.IconUrl != null && !manifest.Metadata.IconUrl.Contains("cover", StringComparison.OrdinalIgnoreCase) && !manifest.Metadata.IconUrl.Contains("poster", StringComparison.OrdinalIgnoreCase) ? manifest.Metadata.IconUrl : GetIconPathForGame(manifest.TargetGame)),
-            CoverPath = manifest.Metadata?.CoverUrl ?? GetCoverPathForPublisher(manifest.Publisher?.PublisherType),
+            CoverPath = manifest.Metadata?.CoverUrl ?? GetCoverPathForPublisher(manifest.Publisher?.PublisherType, manifest.TargetGame),
         };
     }
 
@@ -1109,7 +1105,7 @@ public sealed class ProfileContentService(
             ThemeColor = manifest.Metadata?.ThemeColor ?? GetThemeColorForPublisher(manifest.Publisher?.PublisherType, manifest.TargetGame),
             IconPath = PublisherInfoConstants.GetPublisherLogo(manifest.Publisher?.PublisherType ?? manifest.Publisher?.Name, $"{manifest.Id} {manifest.Name}")
                        ?? (manifest.Metadata?.IconUrl != null && !manifest.Metadata.IconUrl.Contains("cover", StringComparison.OrdinalIgnoreCase) && !manifest.Metadata.IconUrl.Contains("poster", StringComparison.OrdinalIgnoreCase) ? manifest.Metadata.IconUrl : GetIconPathForGame(manifest.TargetGame)),
-            CoverPath = manifest.Metadata?.CoverUrl ?? GetCoverPathForPublisher(manifest.Publisher?.PublisherType),
+            CoverPath = manifest.Metadata?.CoverUrl ?? GetCoverPathForPublisher(manifest.Publisher?.PublisherType, manifest.TargetGame),
         };
     }
 

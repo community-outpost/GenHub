@@ -1512,49 +1512,6 @@ public partial class GameProfileSettingsViewModel
     }
 
     [RelayCommand]
-    private void RandomizeColor()
-    {
-        var colors = new List<string>
-        {
-            "#1976D2", "#388E3C", "#FBC02D", "#FF5722", "#7B1FA2",
-            "#D32F2F", "#0097A7", "#689F38", "#AFB42B", "#0288D1",
-            "#C2185B", "#512DA8",
-        };
-
-        ColorValue = colors[System.Security.Cryptography.RandomNumberGenerator.GetInt32(colors.Count)];
-        _isColorCustomized = true;
-        if (GameSettingsViewModel != null)
-        {
-            GameSettingsViewModel.ColorValue = ColorValue;
-        }
-
-        StatusMessage = $"Color randomized to {ColorValue}";
-        _logger?.LogInformation("Randomized profile color to {ColorValue}", ColorValue);
-    }
-
-    [RelayCommand]
-    private void SelectThemeColor(string? color)
-    {
-        if (!string.IsNullOrEmpty(color))
-        {
-            ColorValue = color;
-            _isColorCustomized = true;
-            if (GameSettingsViewModel != null)
-            {
-                GameSettingsViewModel.ColorValue = ColorValue;
-            }
-
-            StatusMessage = $"Selected theme color {color}";
-            _logger?.LogInformation("Selected theme color {ColorValue}", color);
-        }
-        else
-        {
-            StatusMessage = "Invalid color selected";
-            _logger?.LogWarning("Invalid color parameter passed to SelectThemeColor");
-        }
-    }
-
-    [RelayCommand]
     private void BrowseCustomCover()
     {
         StatusMessage = "Browse custom cover: TODO - Implement file dialog";

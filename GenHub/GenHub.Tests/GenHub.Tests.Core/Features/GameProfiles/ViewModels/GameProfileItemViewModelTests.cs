@@ -1,5 +1,7 @@
+using CommunityToolkit.Mvvm.Messaging;
 using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.GameProfiles;
+using GenHub.Core.Messages;
 using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameInstallations;
 using GenHub.Features.GameProfiles.ViewModels;
@@ -173,6 +175,87 @@ public class GameProfileItemViewModelTests
         Assert.Equal("Generals Online", vm.Publisher);
         Assert.Equal("000104", vm.GameVersion);
         Assert.Contains("Generals Online", vm.Description);
+    }
+
+    /// <summary>
+    /// Verifies a profile with a legacy custom color, or no color, renders with the application accent.
+    /// </summary>
+    /// <param name="storedColor">The color stored on the profile.</param>
+    [Theory]
+    [InlineData("#ABCDEF")]
+    [InlineData(UiConstants.ZeroHourThemeColor)]
+    [InlineData(null)]
+    public void Constructor_NonBrandThemeColor_UsesAccentColor(string? storedColor)
+    {
+        var profile = CreateRetailProfile(storedColor);
+
+        var vm = new GameProfileItemViewModel(profile.Id, profile, string.Empty, string.Empty);
+
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
+    }
+
+    /// <summary>
+    /// Verifies a profile stored with a publisher brand color keeps it.
+    /// </summary>
+    [Fact]
+    public void Constructor_BrandThemeColor_KeepsBrandColor()
+    {
+        var profile = CreateRetailProfile(GeneralsOnlineConstants.ThemeColor);
+
+        var vm = new GameProfileItemViewModel(profile.Id, profile, string.Empty, string.Empty);
+
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, vm.ColorValue);
+    }
+
+    /// <summary>
+    /// Verifies a Generals Online client keeps its brand color even when the stored color is a legacy custom one.
+    /// </summary>
+    [Fact]
+    public void Constructor_GeneralsOnlineClientWithLegacyColor_UsesBrandColor()
+    {
+        var profile = CreateRetailProfile("#ABCDEF");
+        profile.GameClient = new GenHub.Core.Models.GameClients.GameClient
+        {
+            Id = "1.0.generalsonline.gameclient.zh",
+            Name = "GeneralsOnline 60Hz",
+            PublisherType = PublisherTypeConstants.GeneralsOnline,
+            GameType = GameType.ZeroHour,
+        };
+
+        var vm = new GameProfileItemViewModel(profile.Id, profile, string.Empty, string.Empty);
+
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, vm.ColorValue);
+    }
+
+    /// <summary>
+    /// Verifies changing the application accent recolors accent profiles but leaves branded profiles alone.
+    /// </summary>
+    [Fact]
+    public void ThemeChanged_UpdatesAccentProfilesOnly()
+    {
+        var accentProfile = CreateRetailProfile("#ABCDEF");
+        var brandProfile = CreateRetailProfile(CommunityOutpostConstants.ThemeColor);
+        var accentVm = new GameProfileItemViewModel(accentProfile.Id, accentProfile, string.Empty, string.Empty);
+        var brandVm = new GameProfileItemViewModel(brandProfile.Id, brandProfile, string.Empty, string.Empty);
+
+        WeakReferenceMessenger.Default.Send(new ThemeChangedMessage(ThemeConstants.EmeraldTheme.Id));
+
+        Assert.Equal(ThemeConstants.EmeraldTheme.PrimaryHex, accentVm.ColorValue);
+        Assert.Equal(CommunityOutpostConstants.ThemeColor, brandVm.ColorValue);
+    }
+
+    /// <summary>
+    /// Verifies a profile updated from a branded color to a plain one switches to the accent.
+    /// </summary>
+    [Fact]
+    public void UpdateFromProfile_BrandToPlain_SwitchesToAccent()
+    {
+        var profile = CreateRetailProfile(GeneralsOnlineConstants.ThemeColor);
+        var vm = new GameProfileItemViewModel(profile.Id, profile, string.Empty, string.Empty);
+
+        vm.UpdateFromProfile(CreateRetailProfile(UiConstants.ZeroHourThemeColor));
+
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
     }
 
     /// <summary>
@@ -816,4 +899,11 @@ public class GameProfileItemViewModelTests
             InstallationType = installationType,
         };
     }
+
+    private static GenHub.Core.Models.GameProfile.GameProfile CreateRetailProfile(string? themeColor) => new()
+    {
+        Id = "accent-profile",
+        Name = "Zero Hour",
+        ThemeColor = themeColor,
+    };
 }

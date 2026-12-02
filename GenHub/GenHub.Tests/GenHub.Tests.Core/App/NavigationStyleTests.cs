@@ -91,7 +91,7 @@ public class NavigationStyleTests
             var selectedOutline = BrushColor(outline());
             if (family == "sidebar")
             {
-                Assert.NotEqual(ResourceColor("NavSelectedBorder"), selectedOutline);
+                Assert.Equal(Color.Parse(profile!.ColorValue), selectedOutline);
             }
 
             window.MouseMove(target);

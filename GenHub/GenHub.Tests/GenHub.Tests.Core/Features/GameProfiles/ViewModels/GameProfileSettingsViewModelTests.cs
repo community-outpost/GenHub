@@ -103,7 +103,7 @@ public class GameProfileSettingsViewModelTests
         // Assert
         Assert.Equal("New Profile", vm.Name);
         Assert.Equal(string.Empty, vm.Description);
-        Assert.Equal("#1976D2", vm.ColorValue);
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
         Assert.Equal(WorkspaceStrategy.HardLink, vm.SelectedWorkspaceStrategy);
         Assert.NotEmpty(vm.AvailableGameInstallations);
         Assert.Equal(2, vm.AvailableGameInstallations.Count);
@@ -510,7 +510,7 @@ public class GameProfileSettingsViewModelTests
 
         // Assert 1: Updates to Generals branding
         Assert.Equal("Command & Conquer: Generals", vm.Name);
-        Assert.Equal(UiConstants.GeneralsThemeColor, vm.ColorValue);
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
         Assert.Equal(UriConstants.GeneralsIconUri, vm.IconPath);
 
         // Act 2: Disable / remove Generals installation
@@ -525,7 +525,7 @@ public class GameProfileSettingsViewModelTests
 
         // Assert 3: Updates to Zero Hour branding
         Assert.Equal("Zero Hour", vm.Name);
-        Assert.Equal(UiConstants.ZeroHourThemeColor, vm.ColorValue);
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
         Assert.Equal(UriConstants.ZeroHourIconUri, vm.IconPath);
     }
 
@@ -634,7 +634,8 @@ public class GameProfileSettingsViewModelTests
     }
 
     /// <summary>
-    /// Verifies that user-customized profile settings (Name, Color, Icon, Cover) are preserved when switching game clients.
+    /// Verifies that user-customized profile settings (Name, Icon, Cover) are preserved when switching game clients,
+    /// while a legacy custom color is ignored and the client brand color applies.
     /// </summary>
     /// <returns>A task representing the asynchronous operation.</returns>
     [Fact]
@@ -714,7 +715,7 @@ public class GameProfileSettingsViewModelTests
         await vm.InitializeForProfileAsync(profileId);
 
         Assert.Equal("My Tournament Config", vm.Name);
-        Assert.Equal("#ABCDEF", vm.ColorValue);
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
         Assert.Equal(@"C:\Custom\my-icon.ico", vm.IconPath);
         Assert.Equal(@"C:\Custom\my-cover.jpg", vm.CoverPath);
 
@@ -733,9 +734,9 @@ public class GameProfileSettingsViewModelTests
 
         await vm.EnableContentCommand.ExecuteAsync(tshClient);
 
-        // Assert: User customization is preserved
+        // Assert: User customization is preserved and the color follows the new client brand
         Assert.Equal("My Tournament Config", vm.Name);
-        Assert.Equal("#ABCDEF", vm.ColorValue);
+        Assert.Equal(SuperHackersConstants.ZeroHourThemeColor, vm.ColorValue);
         Assert.Equal(@"C:\Custom\my-icon.ico", vm.IconPath);
         Assert.Equal(@"C:\Custom\my-cover.jpg", vm.CoverPath);
     }

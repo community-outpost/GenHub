@@ -3,6 +3,7 @@ using GenHub.Core.Extensions;
 using GenHub.Core.Helpers;
 using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameProfile;
+using GenHub.Features.GameProfiles.Helpers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -50,9 +51,8 @@ public partial class GameProfileSettingsViewModel
             OnPropertyChanged(nameof(CanShareProfile));
             Name = ProfileConstants.DefaultProfileName;
             Description = string.Empty;
-            ColorValue = ProfileSharingConstants.DefaultThemeColor;
+            ColorValue = ProfileAccentColor.Current;
             _isNameCustomized = false;
-            _isColorCustomized = false;
             _isIconCustomized = false;
             _isCoverCustomized = false;
             SelectedWorkspaceStrategy = GetDefaultWorkspaceStrategy();
@@ -271,7 +271,7 @@ public partial class GameProfileSettingsViewModel
         _originalProfile = profile;
         Name = profile.Name;
         Description = profile.Description ?? string.Empty;
-        ColorValue = profile.ThemeColor ?? ProfileSharingConstants.DefaultThemeColor;
+        ColorValue = ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current);
         var defaultIconPath = _profileResourceService?.GetDefaultIconPath(profile.GameClient?.GameType.ToString() ?? ZeroHourName)
             ?? Core.Constants.UriConstants.DefaultIconUri;
         IconPath = NormalizeResourcePath(profile.IconPath, defaultIconPath);
@@ -297,7 +297,6 @@ public partial class GameProfileSettingsViewModel
     private void DetermineLoadedProfileCustomizationState(GameProfile profile)
     {
         _isNameCustomized = IsNameCustomizedByUser(profile);
-        _isColorCustomized = IsColorCustomizedByUser(profile);
         _isIconCustomized = IsIconCustomizedByUser(profile);
         _isCoverCustomized = IsCoverCustomizedByUser(profile);
     }
@@ -418,32 +417,6 @@ public partial class GameProfileSettingsViewModel
 
         return generatedNames.Any(n => name.Equals(n, StringComparison.OrdinalIgnoreCase)) ||
                generatedNamePrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Helper for profile customization state")]
-    private bool IsColorCustomizedByUser(GameProfile profile)
-    {
-        if (string.IsNullOrWhiteSpace(profile.ThemeColor))
-        {
-            return false;
-        }
-
-        string[] standardColors =
-        [
-            ProfileSharingConstants.DefaultThemeColor,
-            "#5E35B1",
-            UiConstants.GeneralsThemeColor,
-            UiConstants.ZeroHourThemeColor,
-            SuperHackersConstants.ZeroHourThemeColor,
-            SuperHackersConstants.GeneralsThemeColor,
-            "#D32F2F",
-            GeneralsOnlineConstants.ThemeColor,
-            "#0D47A1",
-            CommunityOutpostConstants.ThemeColor,
-            "#2E7D32",
-        ];
-
-        return standardColors.All(c => !string.Equals(c, profile.ThemeColor, StringComparison.OrdinalIgnoreCase));
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Helper for profile customization state")]

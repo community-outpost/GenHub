@@ -106,6 +106,16 @@ public static class UriConstants
     public const string ZeroHourIconFilename = "zerohour-icon.png";
 
     /// <summary>
+    /// Filename for the default Generals profile icon.
+    /// </summary>
+    public const string GeneralsProfileIconFilename = "generals-icon-official.png";
+
+    /// <summary>
+    /// Filename for the default Zero Hour profile icon.
+    /// </summary>
+    public const string ZeroHourProfileIconFilename = "zerohour-icon-official.png";
+
+    /// <summary>
     /// Substring marker for Zero Hour icon asset.
     /// </summary>
     public const string ZeroHourIconMarker = "zerohour-icon";
@@ -196,6 +206,16 @@ public static class UriConstants
     /// Filename for Zero Hour cover.
     /// </summary>
     public const string ZeroHourCoverFilename = "zerohour-cover.png";
+
+    /// <summary>
+    /// Filename for the default Generals profile cover.
+    /// </summary>
+    public const string GeneralsProfileCoverFilename = "generals-cover-official.jpg";
+
+    /// <summary>
+    /// Filename for the default Zero Hour profile cover.
+    /// </summary>
+    public const string ZeroHourProfileCoverFilename = "zerohour-cover-official.jpg";
 
     /// <summary>
     /// Substring marker for Zero Hour cover asset.

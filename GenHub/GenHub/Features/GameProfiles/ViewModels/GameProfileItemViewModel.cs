@@ -1,11 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using GenHub.Common.ViewModels;
 using GenHub.Core.Constants;
 using GenHub.Core.Extensions;
 using GenHub.Core.Helpers;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.Tools.Checksum;
+using GenHub.Core.Messages;
 using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameClients;
 using GenHub.Core.Models.GameProfile;
@@ -28,6 +30,8 @@ public partial class GameProfileItemViewModel : ViewModelBase
     private CancellationTokenSource? _iniVerificationCts;
 
     private IGameProfile? _libraryProfile;
+
+    private bool _usesAccentColor;
 
     /// <summary>Gets or sets the identity of the running process, independently of its reusable PID.</summary>
     public Guid ProcessInstanceId { get; set; }
@@ -595,7 +599,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
 
         ResolveCompatibilityBadge(profile);
 
-        // Set color value with game type defaults or profile theme
         _colorValue = ResolveInitialColorValue(profile, _colorValue);
 
         // Set user-friendly source type name (use the game type as the source)
@@ -618,6 +621,8 @@ public partial class GameProfileItemViewModel : ViewModelBase
         {
             InitializeWorkspaceState(gameProfile2);
         }
+
+        WeakReferenceMessenger.Default.Register<GameProfileItemViewModel, ThemeChangedMessage>(this, static (recipient, message) => recipient.OnThemeChanged(message));
     }
 
     /// <summary>
@@ -697,7 +702,7 @@ public partial class GameProfileItemViewModel : ViewModelBase
         // Re-extract version, branding and publisher info from updated profile
         if (updatedProfile is GameProfile gameProfile)
         {
-            ColorValue = GetDefaultColorForGameType(gameProfile.GameClient?.GameType);
+            ColorValue = null;
 
             if (!string.IsNullOrEmpty(gameProfile.IconPath))
             {
@@ -832,21 +837,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
             GameInstallationType.Retail => "Retail",
             GameInstallationType.CDISO => "CD/ISO",
             _ => "PC Game",
-        };
-    }
-
-    /// <summary>
-    /// Gets the default color for a game type.
-    /// </summary>
-    /// <param name="gameType">The game type.</param>
-    /// <returns>A hex color code.</returns>
-    private static string GetDefaultColorForGameType(GameType? gameType)
-    {
-        return gameType switch
-        {
-            GameType.Generals => "#BD5A0F", // Orange/yellow for Generals
-            GameType.ZeroHour => "#1B6575", // Teal/blue for Zero Hour
-            _ => "#2A2A2A", // Default dark gray
         };
     }
 
@@ -1368,10 +1358,10 @@ public partial class GameProfileItemViewModel : ViewModelBase
         NotifyLibraryPropertiesChanged();
     }
 
-    [SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Kept as instance method to adhere to StyleCop SA1204 ordering rules.")]
     private string ResolveInitialColorValue(IGameProfile profile, string? currentColorValue)
     {
-        if (profile is GameProfile gp && !string.IsNullOrEmpty(gp.ThemeColor))
+        _usesAccentColor = false;
+        if (profile is GameProfile gp && ProfileThemeColorResolver.IsBrandColor(gp.ThemeColor))
         {
             if (gp.IsCommunityOutpostProfile() &&
                 (string.Equals(gp.ThemeColor, SuperHackersConstants.ZeroHourThemeColor, StringComparison.OrdinalIgnoreCase) ||
@@ -1380,15 +1370,24 @@ public partial class GameProfileItemViewModel : ViewModelBase
                 return CommunityOutpostConstants.ThemeColor;
             }
 
-            return gp.ThemeColor;
+            return gp.ThemeColor!;
         }
 
-        if (string.IsNullOrEmpty(currentColorValue))
+        if (ProfileThemeColorResolver.IsBrandColor(currentColorValue))
         {
-            return GetDefaultColorForGameType(profile.GameClient?.GameType);
+            return currentColorValue!;
         }
 
-        return currentColorValue;
+        _usesAccentColor = true;
+        return ProfileAccentColor.Current;
+    }
+
+    private void OnThemeChanged(ThemeChangedMessage message)
+    {
+        if (_usesAccentColor)
+        {
+            ColorValue = ProfileThemeColorResolver.GetAccentHex(message.ThemeName);
+        }
     }
 
     [SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Mutates CommunityToolkit generated observable properties.")]

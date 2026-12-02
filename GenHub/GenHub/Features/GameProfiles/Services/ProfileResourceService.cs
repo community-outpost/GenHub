@@ -14,17 +14,34 @@ namespace GenHub.Features.GameProfiles.Services;
 /// </summary>
 public class ProfileResourceService(ILogger<ProfileResourceService> logger, ILocalizationService localizationService)
 {
-    private const string IconsPath = "/Assets/Icons";
-    private const string CoversPath = "/Assets/Covers";
-    private const string LogosPath = "/Assets/Logos";
-    private const string ImagesPath = "/Assets/Images";
+    /// <summary>
+    /// The built-in Generals icon path.
+    /// </summary>
+    public const string GeneralsIconPath = IconsPath + "/" + UriConstants.GeneralsProfileIconFilename;
+
+    /// <summary>
+    /// The built-in Zero Hour icon path.
+    /// </summary>
+    public const string ZeroHourIconPath = IconsPath + "/" + UriConstants.ZeroHourProfileIconFilename;
+
+    /// <summary>
+    /// The built-in Generals cover path.
+    /// </summary>
+    public const string GeneralsCoverPath = CoversPath + "/" + UriConstants.GeneralsProfileCoverFilename;
+
+    /// <summary>
+    /// The built-in Zero Hour cover path.
+    /// </summary>
+    public const string ZeroHourCoverPath = CoversPath + "/" + UriConstants.ZeroHourProfileCoverFilename;
+
+    private const string IconsPath = UriConstants.IconsBasePath;
+    private const string CoversPath = UriConstants.CoversBasePath;
     private const string GeneralsGameType = "Generals";
     private const string ZeroHourGameType = "ZeroHour";
+    private const string GeneralsNameKey = "Common.Game.Generals";
+    private const string ZeroHourNameKey = "Common.Game.ZeroHour";
     private const string IconFormatKey = "GameProfiles.Resources.IconFormat";
-    private const string LogoFormatKey = "GameProfiles.Resources.LogoFormat";
     private const string CoverFormatKey = "GameProfiles.Resources.CoverFormat";
-    private const string CoverAltFormatKey = "GameProfiles.Resources.CoverAltFormat";
-    private const string DefaultBackgroundKey = "GameProfiles.Resources.DefaultBackground";
 
     private readonly object _initLock = new();
     private IReadOnlyList<ProfileResourceItem> _icons = [];
@@ -56,22 +73,22 @@ public class ProfileResourceService(ILogger<ProfileResourceService> logger, ILoc
     /// Gets icons filtered by game type.
     /// </summary>
     /// <param name="gameType">The game type to filter by.</param>
-    /// <returns>A read-only list of icons for the specified game type.</returns>
+    /// <returns>A read-only list of icons for the specified game type, or all icons when the game type is not recognized.</returns>
     public IReadOnlyList<ProfileResourceItem> GetIconsForGameType(string? gameType)
     {
         EnsureInitialized();
-        return _icons.Where(i => i.GameType == null || i.GameType == gameType).ToList().AsReadOnly();
+        return FilterByGameType(_icons, gameType);
     }
 
     /// <summary>
     /// Gets covers filtered by game type.
     /// </summary>
     /// <param name="gameType">The game type to filter by.</param>
-    /// <returns>A read-only list of covers for the specified game type.</returns>
+    /// <returns>A read-only list of covers for the specified game type, or all covers when the game type is not recognized.</returns>
     public IReadOnlyList<ProfileResourceItem> GetCoversForGameType(string? gameType)
     {
         EnsureInitialized();
-        return _covers.Where(c => c.GameType == null || c.GameType == gameType).ToList().AsReadOnly();
+        return FilterByGameType(_covers, gameType);
     }
 
     /// <summary>
@@ -83,7 +100,7 @@ public class ProfileResourceService(ILogger<ProfileResourceService> logger, ILoc
     {
         EnsureInitialized();
         var icon = _icons.FirstOrDefault(i => i.GameType == gameType);
-        return icon?.Path ?? $"{IconsPath}/generalshub-icon.png";
+        return icon?.Path ?? ZeroHourIconPath;
     }
 
     /// <summary>
@@ -95,8 +112,23 @@ public class ProfileResourceService(ILogger<ProfileResourceService> logger, ILoc
     {
         EnsureInitialized();
         var cover = _covers.FirstOrDefault(c => c.GameType == gameType);
-        return cover?.Path ?? $"{CoversPath}/generals-cover-2.png";
+        return cover?.Path ?? ZeroHourCoverPath;
     }
+
+    private static IReadOnlyList<ProfileResourceItem> FilterByGameType(IReadOnlyList<ProfileResourceItem> items, string? gameType)
+    {
+        var matches = items.Where(i => i.GameType == null || i.GameType == gameType).ToList();
+        return matches.Count > 0 ? matches.AsReadOnly() : items;
+    }
+
+    private static ProfileResourceItem CreateBuiltInItem(string path, string displayName, string gameType) => new()
+    {
+        Id = Path.GetFileNameWithoutExtension(path),
+        Path = path,
+        DisplayName = displayName,
+        IsBuiltIn = true,
+        GameType = gameType,
+    };
 
     /// <summary>
     /// Ensures resources are initialized (thread-safe), rebuilding display names when the UI culture changed.
@@ -127,145 +159,27 @@ public class ProfileResourceService(ILogger<ProfileResourceService> logger, ILoc
     }
 
     /// <summary>
-    /// Loads built-in icons and covers from Assets.
+    /// Builds the built-in icon and cover for each game.
     /// Display names resolve through localized format keys so pickers localize with the rest of the UI.
+    /// Older built-in assets stay bundled so profiles that still reference them keep rendering.
     /// </summary>
-    /// <returns>The loaded icons and covers.</returns>
+    /// <returns>The built-in icons and covers.</returns>
     private (IReadOnlyList<ProfileResourceItem> Icons, IReadOnlyList<ProfileResourceItem> Covers) LoadBuiltInResources()
     {
+        var games = new (string GameType, string NameKey, string IconPath, string CoverPath)[]
+        {
+            (GeneralsGameType, GeneralsNameKey, GeneralsIconPath, GeneralsCoverPath),
+            (ZeroHourGameType, ZeroHourNameKey, ZeroHourIconPath, ZeroHourCoverPath),
+        };
+
         var icons = new List<ProfileResourceItem>();
         var covers = new List<ProfileResourceItem>();
-
-        // Load icons
-        var iconFiles = new (string FileName, string BaseName, string? GameType)[]
+        foreach (var (gameType, nameKey, iconPath, coverPath) in games)
         {
-            ("generals-icon.png", GeneralsGameType, GeneralsGameType),
-            ("zerohour-icon.png", ZeroHourGameType, ZeroHourGameType),
-            ("generalshub-icon.png", "GenHub", null),
-            ("steam-icon.png", "Steam", null),
-            ("eaapp-icon.png", "EA App", null),
-            ("origin-icon.png", "Origin", null),
-            ("genpatcher-icon.png", "GenPatcher", null),
-            ("modbuilder-icon.png", "ModBuilder", null),
-            ("publisherstudio-icon.png", "Publisher Studio", null),
-            ("hotkeyseditor-icon.png", "Hotkeys Editor", null),
-            ("mapmanager-icon.png", "Map Manager", null),
-            ("replaymanager-icon.png", "Replay Manager", null),
-            ("gameprofilesettings-icon.png", "Profile Settings", null),
-            ("settings-icon.png", "Settings", null),
-            ("Factions/china.png", "China Faction", null),
-            ("Factions/gla.png", "GLA Faction", null),
-            ("Factions/usa.png", "USA Faction", null),
-        };
-
-        foreach (var (fileName, baseName, gameType) in iconFiles)
-        {
-            icons.Add(new ProfileResourceItem
-            {
-                Id = Path.GetFileNameWithoutExtension(fileName),
-                Path = $"{IconsPath}/{fileName}",
-                DisplayName = localizationService.GetString(IconFormatKey, baseName),
-                IsBuiltIn = true,
-                GameType = gameType,
-            });
+            var gameName = localizationService.GetString(nameKey);
+            icons.Add(CreateBuiltInItem(iconPath, localizationService.GetString(IconFormatKey, gameName), gameType));
+            covers.Add(CreateBuiltInItem(coverPath, localizationService.GetString(CoverFormatKey, gameName), gameType));
         }
-
-        // Load logos as additional icons
-        var logoFiles = new[]
-        {
-            ("generalshub-logo.png", "GenHub"),
-            ("generalsonline-logo.png", "Generals Online"),
-            ("thesuperhackers-logo.png", "The Super Hackers"),
-            ("cnclabs-logo.png", "CNC Labs"),
-            ("communityoutpost-logo.png", "Community Outpost"),
-            ("moddb-logo.png", "ModDB"),
-            ("genlauncher-logo.png", "GenLauncher"),
-            ("genpatcher-logo.png", "GenPatcher"),
-            ("dominator-logo.png", "Dominator"),
-            ("aodmaps-logo.png", "AoD Maps"),
-            ("github-logo.png", "GitHub"),
-        };
-
-        foreach (var (fileName, baseName) in logoFiles)
-        {
-            icons.Add(new ProfileResourceItem
-            {
-                Id = Path.GetFileNameWithoutExtension(fileName),
-                Path = $"{LogosPath}/{fileName}",
-                DisplayName = localizationService.GetString(LogoFormatKey, baseName),
-                IsBuiltIn = true,
-                GameType = null,
-            });
-        }
-
-        // Load game images as icons
-        var imageFiles = new (string FileName, string BaseName, string? GameType)[]
-        {
-            ("zero-hour-logo.png", ZeroHourGameType, ZeroHourGameType),
-            ("generals-logo.png", GeneralsGameType, GeneralsGameType),
-        };
-
-        foreach (var (fileName, baseName, gameType) in imageFiles)
-        {
-            icons.Add(new ProfileResourceItem
-            {
-                Id = Path.GetFileNameWithoutExtension(fileName),
-                Path = $"{ImagesPath}/{fileName}",
-                DisplayName = localizationService.GetString(LogoFormatKey, baseName),
-                IsBuiltIn = true,
-                GameType = gameType,
-            });
-        }
-
-        // Load covers
-        var coverFiles = new[]
-        {
-            ("generals-cover.png", GeneralsGameType, CoverFormatKey, GeneralsGameType),
-            ("generals-cover-2.png", GeneralsGameType, CoverAltFormatKey, GeneralsGameType),
-            ("zerohour-cover.png", ZeroHourGameType, CoverFormatKey, ZeroHourGameType),
-        };
-
-        foreach (var (fileName, baseName, formatKey, gameType) in coverFiles)
-        {
-            covers.Add(new ProfileResourceItem
-            {
-                Id = Path.GetFileNameWithoutExtension(fileName),
-                Path = $"{CoversPath}/{fileName}",
-                DisplayName = localizationService.GetString(formatKey, baseName),
-                IsBuiltIn = true,
-                GameType = gameType,
-            });
-        }
-
-        // Load faction covers
-        var factionCoverFiles = new (string FileName, string BaseName, string? GameType)[]
-        {
-            (UriConstants.ChinaCoverFilename, "China", null),
-            (UriConstants.GlaCoverFilename, "GLA", null),
-            (UriConstants.UsaCoverFilename, "USA", null),
-        };
-
-        foreach (var (fileName, baseName, gameType) in factionCoverFiles)
-        {
-            covers.Add(new ProfileResourceItem
-            {
-                Id = Path.GetFileNameWithoutExtension(fileName),
-                Path = $"{CoversPath}/{fileName}",
-                DisplayName = localizationService.GetString(CoverFormatKey, baseName),
-                IsBuiltIn = true,
-                GameType = gameType,
-            });
-        }
-
-        // Add default background cover
-        covers.Add(new ProfileResourceItem
-        {
-            Id = "background",
-            Path = "/Assets/background.jpg",
-            DisplayName = localizationService.GetString(DefaultBackgroundKey),
-            IsBuiltIn = true,
-            GameType = null,
-        });
 
         logger.LogDebug(
             "Loaded {IconCount} built-in icons and {CoverCount} built-in covers",
