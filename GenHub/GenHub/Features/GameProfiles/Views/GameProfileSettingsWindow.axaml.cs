@@ -153,16 +153,9 @@ public partial class GameProfileSettingsWindow : GenHubWindow
 
     private static async Task ImportAdminDropAsync(AddLocalContentViewModel dialog, string[] files)
     {
-        try
+        foreach (var file in files)
         {
-            foreach (var file in files)
-            {
-                await dialog.ImportContentAsync(file);
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error during admin drop import: {ex.Message}");
+            await dialog.ImportContentAsync(file);
         }
     }
 
@@ -173,14 +166,9 @@ public partial class GameProfileSettingsWindow : GenHubWindow
             return;
         }
 
-        if (viewModel.AddContentDialog is { } dialog)
-        {
-            _ = ImportAdminDropAsync(dialog, files);
-        }
-        else
-        {
-            _ = viewModel.ImportDroppedFilesAsync(files);
-        }
+        _ = viewModel.AddContentDialog is { } dialog
+            ? ImportAdminDropAsync(dialog, files)
+            : viewModel.ImportDroppedFilesAsync(files);
     }
 
     private async void OnWindowActivated(object? sender, EventArgs e)

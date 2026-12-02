@@ -121,7 +121,11 @@ internal static class AddContentTypeInference
         {
             return Directory.GetFiles(directory, "*", SearchOption.AllDirectories);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (IOException)
+        {
+            return [];
+        }
+        catch (UnauthorizedAccessException)
         {
             return [];
         }

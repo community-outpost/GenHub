@@ -182,8 +182,10 @@ public sealed class AddContentTypeInferenceTests : IDisposable
         File.WriteAllText(Path.Combine(source, "One", "One.map"), "map");
         File.WriteAllText(Path.Combine(source, "Two", "Two.map"), "map");
 
-        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null);
-        vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps);
+        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null)
+        {
+            SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps),
+        };
         Assert.Equal(ContentType.Map, vm.SelectedContentType);
 
         await vm.ImportContentAsync(source);
@@ -209,8 +211,10 @@ public sealed class AddContentTypeInferenceTests : IDisposable
         Directory.CreateDirectory(Path.Combine(source, "One"));
         File.WriteAllText(Path.Combine(source, "One", "One.map"), "map");
 
-        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null);
-        vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps);
+        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null)
+        {
+            SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps),
+        };
         Assert.False(vm.IsContentTypeDetected);
 
         await vm.ImportContentAsync(source);
@@ -232,8 +236,10 @@ public sealed class AddContentTypeInferenceTests : IDisposable
         File.WriteAllText(Path.Combine(source, "Maps", "Rescue", "Rescue.map"), "map");
         var processor = new Mock<IArchivePayloadProcessor>();
 
-        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null, processor.Object);
-        vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps);
+        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null, processor.Object)
+        {
+            SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps),
+        };
 
         await vm.ImportContentAsync(source);
 
@@ -251,9 +257,10 @@ public sealed class AddContentTypeInferenceTests : IDisposable
     [Fact]
     public void SelectedContentType_SelectsOwningCategory()
     {
-        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null);
-
-        vm.SelectedContentType = ContentType.Patch;
+        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null)
+        {
+            SelectedContentType = ContentType.Patch,
+        };
 
         Assert.Equal(ProfileContentGroup.Addons, vm.SelectedCategory.Group);
         Assert.Equal(ContentType.Patch, vm.SelectedContentType);
