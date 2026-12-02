@@ -19,6 +19,8 @@
                 </Grid>
             </Grid>
 
+            <views:AddContentDialogOverlay ZIndex="1002" />
+
             <notifications:NotificationContainerView DataContext="{Binding NotificationManager}"
                                                    HorizontalAlignment="Right"
                                                    VerticalAlignment="Top"

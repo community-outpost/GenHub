@@ -157,7 +157,6 @@ public class GenHubWindowTests
         yield return (nameof(ImportSubscriptionDialog), () => new ImportSubscriptionDialog());
         yield return (nameof(UpdateNotificationWindow), () => new UpdateNotificationWindow());
         yield return (nameof(SetupWizardView), () => new SetupWizardView());
-        yield return (nameof(AddLocalContentWindow), () => new AddLocalContentWindow());
         yield return (nameof(GameProfileSettingsWindow), () => new GameProfileSettingsWindow());
         yield return (nameof(SubscriptionConfirmationDialog), () => new SubscriptionConfirmationDialog());
         yield return (nameof(ProfileSelectionView), () => new ProfileSelectionView());

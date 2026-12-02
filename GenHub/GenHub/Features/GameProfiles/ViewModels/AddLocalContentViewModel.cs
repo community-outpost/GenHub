@@ -227,7 +227,7 @@ public partial class AddLocalContentViewModel(
     internal string StagingPath => _stagingPath;
 
     /// <summary>
-    /// Event triggered when the window should be closed.
+    /// Event triggered when the dialog should be closed.
     /// </summary>
     public event EventHandler<bool>? RequestClose;
 

@@ -112,7 +112,6 @@ public partial class DemoGameProfileSettingsViewModel : GameProfileSettingsViewM
         Description = "A demonstration of the Game Profile settings.";
         ColorValue = "#9C27B0"; // Purple
         IsInitializing = false;
-        IsAddLocalContentDialogOpen = false;
         LoadingError = false;
         IsSaving = false;
 
@@ -399,17 +398,6 @@ public partial class DemoGameProfileSettingsViewModel : GameProfileSettingsViewM
         IsInitializing = false;
         LoadingError = false;
         return Task.CompletedTask;
-    }
-
-    /// <summary>
-    /// Gets or sets a value indicating whether the add local content dialog is open.
-    /// Shadows the base class property to prevent the dialog from ever opening in demo mode.
-    /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Property shadows base class instance member using 'new' keyword, which cannot be static.")]
-    public new bool IsAddLocalContentDialogOpen
-    {
-        get => false; // Always return false in demo mode
-        set => _ = value; // Ignore all attempts to set this property
     }
 
     /// <summary>

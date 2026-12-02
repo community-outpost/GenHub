@@ -1458,7 +1458,7 @@ public partial class GameProfileLauncherViewModel(
         {
             try
             {
-                await settingsViewModel.ImportDroppedFilesAsync(paths, detectedContentType, detectedGameType, settingsWindow, cancellationToken);
+                await settingsViewModel.ImportDroppedFilesAsync(paths, detectedContentType, detectedGameType, cancellationToken);
             }
             catch (Exception ex)
             {

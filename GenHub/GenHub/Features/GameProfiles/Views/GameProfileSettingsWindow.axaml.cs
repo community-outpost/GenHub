@@ -9,6 +9,7 @@ using GenHub.Core.Interfaces.Common;
 using GenHub.Features.GameProfiles.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Threading.Tasks;
 
 namespace GenHub.Features.GameProfiles.Views;
 
@@ -84,6 +85,20 @@ public partial class GameProfileSettingsWindow : GenHubWindow
         {
             WindowState = WindowState.Maximized;
         }
+
+        GenHub.Infrastructure.Interop.AdminDragDropFix.Apply(this, OnAdminDrop);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnEscapePressed()
+    {
+        if (DataContext is GameProfileSettingsViewModel { AddContentDialog: { } dialog })
+        {
+            dialog.CancelCommand.Execute(null);
+            return;
+        }
+
+        base.OnEscapePressed();
     }
 
     /// <inheritdoc/>
@@ -133,6 +148,29 @@ public partial class GameProfileSettingsWindow : GenHubWindow
                 _savedWidth = width;
                 _savedHeight = height;
             }
+        }
+    }
+
+    private static async Task ImportAdminDropAsync(AddLocalContentViewModel dialog, string[] files)
+    {
+        try
+        {
+            foreach (var file in files)
+            {
+                await dialog.ImportContentAsync(file);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error during admin drop import: {ex.Message}");
+        }
+    }
+
+    private void OnAdminDrop(string[] files)
+    {
+        if (DataContext is GameProfileSettingsViewModel { AddContentDialog: { } dialog })
+        {
+            _ = ImportAdminDropAsync(dialog, files);
         }
     }
 

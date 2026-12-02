@@ -3283,33 +3283,6 @@ Applied: {2} / {3} applicable fixes.</value>
   <data name="GameProfiles.Window.SaveTooltip" xml:space="preserve">
     <value>Save changes and close</value>
   </data>
-  <data name="GameProfiles.LocalContent.DialogTitle" xml:space="preserve">
-    <value>Add Local Content</value>
-  </data>
-  <data name="GameProfiles.LocalContent.SelectedFolder" xml:space="preserve">
-    <value>Selected Folder</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentName" xml:space="preserve">
-    <value>Content Name</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentNameWatermark" xml:space="preserve">
-    <value>Enter name for this content...</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentType" xml:space="preserve">
-    <value>Content Type</value>
-  </data>
-  <data name="GameProfiles.LocalContent.PublisherNote" xml:space="preserve">
-    <value>Publisher will be set to 'Local Content'</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGame" xml:space="preserve">
-    <value>Target Game</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGameNote" xml:space="preserve">
-    <value>Which game version this content is designed for</value>
-  </data>
-  <data name="GameProfiles.LocalContent.AddContentButton" xml:space="preserve">
-    <value>Add Content</value>
-  </data>
   <data name="GameProfiles.Content.TabEnabled" xml:space="preserve">
     <value>Enabled</value>
   </data>
@@ -4397,7 +4370,7 @@ This will modify game files and configuration settings at:
     <value>Catalog {0}</value>
   </data>
   <data name="Profiles.AddLocalContent.AddContentButton" xml:space="preserve">
-    <value>ADD CONTENT</value>
+    <value>Add Content</value>
   </data>
   <data name="Profiles.AddLocalContent.BrowseFiles" xml:space="preserve">
     <value>Browse Files</value>
@@ -4424,7 +4397,7 @@ This will modify game files and configuration settings at:
     <value>CONTENT PREVIEW</value>
   </data>
   <data name="Profiles.AddLocalContent.NameLabel" xml:space="preserve">
-    <value>NAME</value>
+    <value>Name</value>
   </data>
   <data name="Profiles.AddLocalContent.NameWatermark" xml:space="preserve">
     <value>e.g. My Awesome Mod</value>
@@ -4445,19 +4418,19 @@ This will modify game files and configuration settings at:
     <value>Select as main executable</value>
   </data>
   <data name="Profiles.AddLocalContent.SourceLabel" xml:space="preserve">
-    <value>SOURCE</value>
+    <value>Source</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
     <value>Drag and drop files, archives, or folders, or browse below.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
-    <value>TARGET GAME</value>
+    <value>Target game</value>
   </data>
   <data name="Profiles.AddLocalContent.Title" xml:space="preserve">
     <value>Import Content</value>
   </data>
   <data name="Profiles.AddLocalContent.TypeLabel" xml:space="preserve">
-    <value>TYPE</value>
+    <value>Type</value>
   </data>
   <data name="Profiles.AddLocalContent.NormalizeButton" xml:space="preserve">
     <value>Normalize to .big (Direct Launch)</value>
@@ -17429,15 +17402,6 @@ Publish Tier 1 publisher definitions and Tier 2 catalogs whose release records c
   </data>
   <data name="GameProfiles.Settings.Notification.ContentUpdated.Message" xml:space="preserve">
     <value>'{0}' has been updated.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationError.Title" xml:space="preserve">
-    <value>Validation Error</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationNameRequired.Message" xml:space="preserve">
-    <value>Please enter a name for the content.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationFolderRequired.Message" xml:space="preserve">
-    <value>Please select a folder for the content.</value>
   </data>
   <data name="GameProfiles.Settings.Notification.ContentEnabled.Title" xml:space="preserve">
     <value>Content Enabled</value>

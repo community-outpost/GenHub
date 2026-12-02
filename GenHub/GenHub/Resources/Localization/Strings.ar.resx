@@ -3283,33 +3283,6 @@
   <data name="GameProfiles.Window.SaveTooltip" xml:space="preserve">
     <value>حفظ التغييرات والإغلاق</value>
   </data>
-  <data name="GameProfiles.LocalContent.DialogTitle" xml:space="preserve">
-    <value>إضافة محتوى محلي</value>
-  </data>
-  <data name="GameProfiles.LocalContent.SelectedFolder" xml:space="preserve">
-    <value>المجلد المحدد</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentName" xml:space="preserve">
-    <value>اسم المحتوى</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentNameWatermark" xml:space="preserve">
-    <value>أدخل اسم هذا المحتوى...</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentType" xml:space="preserve">
-    <value>نوع المحتوى</value>
-  </data>
-  <data name="GameProfiles.LocalContent.PublisherNote" xml:space="preserve">
-    <value>سيتم تعيين الناشر كـ 'محتوى محلي'</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGame" xml:space="preserve">
-    <value>اللعبة المستهدفة</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGameNote" xml:space="preserve">
-    <value>نسخة اللعبة الموجه إليها هذا المحتوى</value>
-  </data>
-  <data name="GameProfiles.LocalContent.AddContentButton" xml:space="preserve">
-    <value>إضافة المحتوى</value>
-  </data>
   <data name="GameProfiles.Content.TabEnabled" xml:space="preserve">
     <value>المفعل</value>
   </data>
@@ -17370,15 +17343,6 @@ https://example.com/screenshot2.png</value>
   </data>
   <data name="GameProfiles.Settings.Notification.ContentUpdated.Message" xml:space="preserve">
     <value>تم تحديث '{0}'.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationError.Title" xml:space="preserve">
-    <value>خطأ في التحقق</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationNameRequired.Message" xml:space="preserve">
-    <value>يرجى إدخال اسم للمحتوى.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationFolderRequired.Message" xml:space="preserve">
-    <value>يرجى تحديد مجلد للمحتوى.</value>
   </data>
   <data name="GameProfiles.Settings.Notification.ContentEnabled.Title" xml:space="preserve">
     <value>تم تفعيل المحتوى</value>

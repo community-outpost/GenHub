@@ -34,14 +34,12 @@ public partial class GameProfileSettingsViewModel
     /// <param name="paths">The paths to the dropped files or directories.</param>
     /// <param name="suggestedContentType">Optional suggested content type based on binary detection.</param>
     /// <param name="suggestedGameType">Optional suggested game type based on binary detection.</param>
-    /// <param name="owner">Optional window owner for modal dialogs.</param>
     /// <param name="cancellationToken">Token to cancel staging of the dropped paths.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     public async Task ImportDroppedFilesAsync(
         IReadOnlyList<string> paths,
         ContentType? suggestedContentType = null,
         GameType? suggestedGameType = null,
-        Avalonia.Controls.Window? owner = null,
         CancellationToken cancellationToken = default)
     {
         IsDropImportInProgress = true;
@@ -54,21 +52,12 @@ public partial class GameProfileSettingsViewModel
                 return;
             }
 
-            var dialogOwner = owner ?? (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-                ? desktop.MainWindow
-                : null);
-
-            if (dialogOwner == null)
+            if (IsAddContentDialogOpen)
             {
                 return;
             }
 
-            using var vm = new AddLocalContentViewModel(
-                _localContentService,
-                _contentStorageService,
-                _genLauncherNormalizationService,
-                _dialogService,
-                _archivePayloadProcessor);
+            using var vm = CreateAddContentDialog();
 
             if (suggestedContentType.HasValue)
             {
@@ -86,12 +75,7 @@ public partial class GameProfileSettingsViewModel
                 await vm.ImportContentAsync(p, cancellationToken);
             }
 
-            var window = new Views.AddLocalContentWindow
-            {
-                DataContext = vm,
-            };
-
-            var result = await window.ShowDialog<bool>(dialogOwner);
+            var result = await ShowAddContentDialogAsync(vm);
 
             if (result && vm.CreatedContentItem != null)
             {
@@ -1597,7 +1581,7 @@ public partial class GameProfileSettingsViewModel
     }
 
     [RelayCommand]
-    private async Task AddLocalContentAsync(Avalonia.Controls.Window? owner)
+    private async Task AddLocalContentAsync()
     {
         try
         {
@@ -1607,24 +1591,13 @@ public partial class GameProfileSettingsViewModel
                 return;
             }
 
-            var dialogOwner = owner ?? (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-                ? desktop.MainWindow
-                : null);
-
-            if (dialogOwner == null) return;
-
-            using var vm = new AddLocalContentViewModel(
-                _localContentService,
-                _contentStorageService,
-                _genLauncherNormalizationService,
-                _dialogService,
-                _archivePayloadProcessor);
-            var window = new Views.AddLocalContentWindow
+            if (IsAddContentDialogOpen)
             {
-                DataContext = vm,
-            };
+                return;
+            }
 
-            var result = await window.ShowDialog<bool>(dialogOwner);
+            using var vm = CreateAddContentDialog();
+            var result = await ShowAddContentDialogAsync(vm);
 
             if (result && vm.CreatedContentItem != null)
             {
@@ -1671,26 +1644,15 @@ public partial class GameProfileSettingsViewModel
                 return;
             }
 
-            var owner = Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-                ? desktop.MainWindow
-                : null;
+            if (IsAddContentDialogOpen)
+            {
+                return;
+            }
 
-            if (owner == null) return;
-
-            using var vm = new AddLocalContentViewModel(
-                _localContentService,
-                _contentStorageService,
-                _genLauncherNormalizationService,
-                _dialogService,
-                _archivePayloadProcessor);
+            using var vm = CreateAddContentDialog();
             await vm.LoadFromManifestAsync(contentItem);
 
-            var window = new Views.AddLocalContentWindow
-            {
-                DataContext = vm,
-            };
-
-            var result = await window.ShowDialog<bool>(owner);
+            var result = await ShowAddContentDialogAsync(vm);
 
             if (result && vm.CreatedContentItem != null)
             {
@@ -1741,67 +1703,28 @@ public partial class GameProfileSettingsViewModel
         }
     }
 
-    [RelayCommand]
-    private void CancelAddLocalContent()
+    private AddLocalContentViewModel CreateAddContentDialog() => new(
+        _localContentService!,
+        _contentStorageService,
+        _genLauncherNormalizationService,
+        _dialogService,
+        _archivePayloadProcessor);
+
+    private async Task<bool> ShowAddContentDialogAsync(AddLocalContentViewModel dialog)
     {
-        IsAddLocalContentDialogOpen = false;
-        LocalContentName = string.Empty;
-        LocalContentDirectoryPath = string.Empty;
-        SelectedLocalContentType = ContentType.Addon;
-    }
+        var closed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnRequestClose(object? sender, bool result) => closed.TrySetResult(result);
 
-    [RelayCommand]
-    private async Task ConfirmAddLocalContentAsync()
-    {
-        if (string.IsNullOrWhiteSpace(LocalContentName))
-        {
-            _localNotificationService.ShowWarning(
-                _localizationService.GetLocalizedString("GameProfiles.Settings.Notification.ValidationError.Title", "Validation Error"),
-                _localizationService.GetLocalizedString("GameProfiles.Settings.Notification.ValidationNameRequired.Message", "Please enter a name for the content."));
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(LocalContentDirectoryPath))
-        {
-            _localNotificationService.ShowWarning(
-                _localizationService.GetLocalizedString("GameProfiles.Settings.Notification.ValidationError.Title", "Validation Error"),
-                _localizationService.GetLocalizedString("GameProfiles.Settings.Notification.ValidationFolderRequired.Message", "Please select a folder for the content."));
-            return;
-        }
-
+        dialog.RequestClose += OnRequestClose;
+        AddContentDialog = dialog;
         try
         {
-            IsSaving = true;
-
-            var result = await _localContentService!.AddLocalContentAsync(
-                LocalContentName,
-                LocalContentDirectoryPath,
-                SelectedLocalContentType,
-                SelectedLocalGameType);
-
-            if (result.Success)
-            {
-                IsAddLocalContentDialogOpen = false;
-
-                // Refresh filters and content to ensure new type appears and list updates
-                await RefreshFiltersAndContentAsync();
-
-                // If the added item matches current filter, ensure it's selected/visible (handled by LoadAvailableContent)
-                // If the item introduced a new filter, user might want to switch to it.
-                // For now, just refreshing ensures it's reachable.
-            }
-            else
-            {
-                _logger?.LogWarning("Failed to add local content: {Errors}", string.Join(", ", result.Errors));
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex, "Error adding local content");
+            return await closed.Task;
         }
         finally
         {
-            IsSaving = false;
+            dialog.RequestClose -= OnRequestClose;
+            AddContentDialog = null;
         }
     }
 

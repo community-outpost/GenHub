@@ -26,6 +26,14 @@ public partial class AddLocalContentView : UserControl
     }
 
     /// <summary>
+    /// Moves keyboard focus to the content name field.
+    /// </summary>
+    public void FocusFirstField()
+    {
+        this.FindControl<TextBox>("ContentNameTextBox")?.Focus();
+    }
+
+    /// <summary>
     /// Called when the view is attached to the visual tree.
     /// </summary>
     /// <param name="e">The event arguments.</param>

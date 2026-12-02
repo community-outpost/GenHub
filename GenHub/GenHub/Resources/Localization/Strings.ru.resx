@@ -3283,33 +3283,6 @@
   <data name="GameProfiles.Window.SaveTooltip" xml:space="preserve">
     <value>Сохранить изменения и закрыть</value>
   </data>
-  <data name="GameProfiles.LocalContent.DialogTitle" xml:space="preserve">
-    <value>Добавить локальный контент</value>
-  </data>
-  <data name="GameProfiles.LocalContent.SelectedFolder" xml:space="preserve">
-    <value>Выбранная папка</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentName" xml:space="preserve">
-    <value>Название контента</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentNameWatermark" xml:space="preserve">
-    <value>Введите название контента...</value>
-  </data>
-  <data name="GameProfiles.LocalContent.ContentType" xml:space="preserve">
-    <value>Тип контента</value>
-  </data>
-  <data name="GameProfiles.LocalContent.PublisherNote" xml:space="preserve">
-    <value>Издатель будет указан как 'Локальный контент'</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGame" xml:space="preserve">
-    <value>Целевая игра</value>
-  </data>
-  <data name="GameProfiles.LocalContent.TargetGameNote" xml:space="preserve">
-    <value>Для какой версии игры предназначен этот контент</value>
-  </data>
-  <data name="GameProfiles.LocalContent.AddContentButton" xml:space="preserve">
-    <value>Добавить контент</value>
-  </data>
   <data name="GameProfiles.Content.TabEnabled" xml:space="preserve">
     <value>Включено</value>
   </data>
@@ -4397,7 +4370,7 @@
     <value>Каталог {0}</value>
   </data>
   <data name="Profiles.AddLocalContent.AddContentButton" xml:space="preserve">
-    <value>ДОБАВИТЬ КОНТЕНТ</value>
+    <value>Добавить контент</value>
   </data>
   <data name="Profiles.AddLocalContent.BrowseFiles" xml:space="preserve">
     <value>Обзор файлов</value>
@@ -4424,7 +4397,7 @@
     <value>ПРЕДПРОСМОТР КОНТЕНТА</value>
   </data>
   <data name="Profiles.AddLocalContent.NameLabel" xml:space="preserve">
-    <value>НАЗВАНИЕ</value>
+    <value>Название</value>
   </data>
   <data name="Profiles.AddLocalContent.NameWatermark" xml:space="preserve">
     <value>например, Мой отличный мод</value>
@@ -4445,19 +4418,19 @@
     <value>Выбрать как основной исполняемый файл</value>
   </data>
   <data name="Profiles.AddLocalContent.SourceLabel" xml:space="preserve">
-    <value>ИСТОЧНИК</value>
+    <value>Источник</value>
   </data>
   <data name="Profiles.AddLocalContent.Subtitle" xml:space="preserve">
     <value>Перетащите файлы, архивы или папки, либо выберите их ниже.</value>
   </data>
   <data name="Profiles.AddLocalContent.TargetGameLabel" xml:space="preserve">
-    <value>ЦЕЛЕВАЯ ИГРА</value>
+    <value>Целевая игра</value>
   </data>
   <data name="Profiles.AddLocalContent.Title" xml:space="preserve">
     <value>Импорт контента</value>
   </data>
   <data name="Profiles.AddLocalContent.TypeLabel" xml:space="preserve">
-    <value>ТИП</value>
+    <value>Тип</value>
   </data>
   <data name="Profiles.AddLocalContent.NormalizeButton" xml:space="preserve">
     <value>Нормализовать в .big (Прямой запуск)</value>
@@ -17277,15 +17250,6 @@ GenHub сравнивает Exe CRC и INI CRC повтора с каталог�
   </data>
   <data name="GameProfiles.Settings.Notification.ContentUpdated.Message" xml:space="preserve">
     <value>«{0}» обновлено.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationError.Title" xml:space="preserve">
-    <value>Ошибка проверки</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationNameRequired.Message" xml:space="preserve">
-    <value>Введите имя содержимого.</value>
-  </data>
-  <data name="GameProfiles.Settings.Notification.ValidationFolderRequired.Message" xml:space="preserve">
-    <value>Выберите папку для содержимого.</value>
   </data>
   <data name="GameProfiles.Settings.Notification.ContentEnabled.Title" xml:space="preserve">
     <value>Содержимое включено</value>
