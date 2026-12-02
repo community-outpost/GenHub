@@ -11,7 +11,7 @@
 
     <Border Background="{DynamicResource SurfaceBackgroundBrush}">
         <Panel>
-            <Grid ColumnDefinitions="240,*">
+            <Grid ColumnDefinitions="240,*" IsEnabled="{Binding !IsAddContentDialogOpen}">
                 <views:GameProfileSettingsSidebarView />
                 <Grid Grid.Column="1" RowDefinitions="Auto,*">
                     <views:GameProfileSettingsPageTitleView Margin="32,28,32,16" />

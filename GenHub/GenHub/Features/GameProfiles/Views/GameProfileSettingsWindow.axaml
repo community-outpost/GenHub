@@ -26,7 +26,7 @@
             BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="1">
         <Panel>
-            <Grid ColumnDefinitions="240,*">
+            <Grid ColumnDefinitions="240,*" IsEnabled="{Binding !IsAddContentDialogOpen}">
                 <Border Grid.Column="0" PointerPressed="OnHeaderPointerPressed" Background="Transparent">
                     <views:GameProfileSettingsSidebarView />
                 </Border>

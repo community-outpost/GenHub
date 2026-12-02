@@ -64,7 +64,7 @@ public class AddContentDialogOverlayTests
     }
 
     /// <summary>
-    /// Verifies Escape closes the dialog, not the settings window, when focus sits outside the dialog.
+    /// Verifies the settings behind the dialog are disabled while it is open, and Escape closes only the dialog when focus sits outside it.
     /// </summary>
     [AvaloniaFact]
     public void Escape_WithFocusOutsideDialog_ClosesOnlyTheDialog()
@@ -82,7 +82,8 @@ public class AddContentDialogOverlayTests
             var outside = window.GetVisualDescendants()
                 .OfType<Button>()
                 .First(button => button.IsEffectivelyVisible && button.FindAncestorOfType<AddContentDialogOverlay>() == null);
-            Assert.True(outside.Focus());
+            Assert.False(outside.IsEffectivelyEnabled);
+            window.FocusManager!.ClearFocus();
             Dispatcher.UIThread.RunJobs();
 
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
@@ -91,6 +92,38 @@ public class AddContentDialogOverlayTests
             Assert.True(command.IsCompleted);
             Assert.False(overlay.IsVisible);
             Assert.True(window.IsVisible);
+            Assert.True(outside.IsEffectivelyEnabled);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// Verifies the embedded settings view disables the settings behind the dialog while it is open.
+    /// </summary>
+    [AvaloniaFact]
+    public void SettingsContentView_DisablesBackgroundWhileDialogOpen()
+    {
+        var viewModel = CreateViewModel();
+        var view = new GameProfileSettingsContentView { DataContext = viewModel };
+        var window = new Window { Width = 1000, Height = 700, Content = view };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var background = view.GetVisualDescendants().OfType<GameProfileSettingsSidebarView>().Single();
+            Assert.True(background.IsEffectivelyEnabled);
+
+            var command = viewModel.AddLocalContentCommand.ExecuteAsync(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(background.IsEffectivelyEnabled);
+
+            viewModel.AddContentDialog!.CancelCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(command.IsCompleted);
+            Assert.True(background.IsEffectivelyEnabled);
         }
         finally
         {
