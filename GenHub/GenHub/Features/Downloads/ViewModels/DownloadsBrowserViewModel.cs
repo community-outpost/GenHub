@@ -291,9 +291,8 @@ public sealed partial class DownloadsBrowserViewModel(
     public bool CanShowFilters => CurrentFilterViewModel != null;
 
     /// <summary>
-    /// Gets a value indicating whether free-text search is meaningful for the selected publisher.
-    /// Static curated catalogues deliberately expose only their content cards; a search box there
-    /// implies capabilities those providers do not implement.
+    /// Gets a value indicating whether the selected publisher supports a provider-side search query.
+    /// Catalogs loaded whole use the local filter instead, and AODMaps and CNC Labs offer no search.
     /// </summary>
     public bool CanSearch => SelectedPublisher?.PublisherId is not
         PublisherTypeConstants.GeneralsOnline and not
@@ -309,13 +308,14 @@ public sealed partial class DownloadsBrowserViewModel(
     public bool CanSearchOrFilter => CanSearch || CanShowFilters;
 
     /// <summary>
-    /// Gets a value indicating whether the selected publisher is a curated catalog that is filtered locally.
+    /// Gets a value indicating whether the selected publisher loads its whole catalog at once and is filtered locally.
     /// The filter only reads cards that are already loaded and never queries the provider.
     /// </summary>
     public bool CanFilterLocally => SelectedPublisher?.PublisherId is
         PublisherTypeConstants.GeneralsOnline or
         CommunityOutpostConstants.PublisherType or
-        PublisherTypeConstants.TheSuperHackers;
+        PublisherTypeConstants.TheSuperHackers or
+        PublisherTypeConstants.GenLauncher;
 
     /// <summary>
     /// Gets a value indicating whether the loaded cards span at least one category chip besides "All".

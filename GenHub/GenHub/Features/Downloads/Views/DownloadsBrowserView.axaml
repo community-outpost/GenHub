@@ -209,15 +209,15 @@
                     </ToggleButton>
                 </Grid>
 
-                <!-- Curated catalog filter: narrows the loaded cards locally without querying the provider. -->
+                <!-- Whole-catalog filter: narrows the loaded cards locally without querying the provider. -->
                 <StackPanel DockPanel.Dock="Top"
                             Spacing="8"
                             Margin="0,0,0,12"
                             IsVisible="{Binding CanFilterLocally}">
                     <TextBox Classes="clearButton form-field"
                              Text="{Binding LocalFilterText}"
-                             Watermark="{localization:Localize Downloads.Browser.Filter.Watermark}"
-                             AutomationProperties.Name="{localization:Localize Downloads.Browser.Filter.Watermark}" />
+                             Watermark="{localization:Localize Downloads.Browser.SearchWatermark}"
+                             AutomationProperties.Name="{localization:Localize Downloads.Browser.SearchWatermark}" />
 
                     <ItemsControl ItemsSource="{Binding LocalCategoryFilters}"
                                   IsVisible="{Binding HasLocalCategoryFilters}">
