@@ -168,9 +168,18 @@ public partial class GameProfileSettingsWindow : GenHubWindow
 
     private void OnAdminDrop(string[] files)
     {
-        if (DataContext is GameProfileSettingsViewModel { AddContentDialog: { } dialog })
+        if (DataContext is not GameProfileSettingsViewModel viewModel)
+        {
+            return;
+        }
+
+        if (viewModel.AddContentDialog is { } dialog)
         {
             _ = ImportAdminDropAsync(dialog, files);
+        }
+        else
+        {
+            _ = viewModel.ImportDroppedFilesAsync(files);
         }
     }
 

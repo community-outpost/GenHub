@@ -45,7 +45,7 @@ internal static class AddContentTypeInference
             .ToList();
 
         var names = mapNames.Append(GetSourceName(sourcePath));
-        if (names.Any(name => SteamWorkshopConstants.MissionKeywords.Any(keyword => name?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)))
+        if (names.Any(name => SteamWorkshopConstants.MissionKeywords.Any(keyword => ContainsKeyword(name, keyword))))
         {
             return ContentType.Mission;
         }
@@ -55,7 +55,7 @@ internal static class AddContentTypeInference
 
     private static ContentType InferAddonType(string? sourcePath)
     {
-        var tokens = GetSourceName(sourcePath).Split(NameSeparators, StringSplitOptions.RemoveEmptyEntries);
+        var tokens = Tokenize(GetSourceName(sourcePath));
         return tokens.Any(token => PatchTokens.Contains(token, StringComparer.OrdinalIgnoreCase))
             ? ContentType.Patch
             : ContentType.Addon;
@@ -66,10 +66,49 @@ internal static class AddContentTypeInference
             ? ContentType.Executable
             : ContentType.ModdingTool;
 
-    private static string GetSourceName(string? sourcePath) =>
-        string.IsNullOrWhiteSpace(sourcePath)
-            ? string.Empty
-            : Path.GetFileNameWithoutExtension(sourcePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+    private static string GetSourceName(string? sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath))
+        {
+            return string.Empty;
+        }
+
+        var trimmed = sourcePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return Directory.Exists(trimmed) ? Path.GetFileName(trimmed) : Path.GetFileNameWithoutExtension(trimmed);
+    }
+
+    private static string[] Tokenize(string? name) =>
+        string.IsNullOrEmpty(name) ? [] : name.Split(NameSeparators, StringSplitOptions.RemoveEmptyEntries);
+
+    private static bool ContainsKeyword(string? name, string keyword)
+    {
+        var tokens = Tokenize(name);
+        var keywordTokens = Tokenize(keyword);
+        if (keywordTokens.Length == 0)
+        {
+            return false;
+        }
+
+        for (var start = 0; start + keywordTokens.Length <= tokens.Length; start++)
+        {
+            var matches = true;
+            for (var offset = 0; offset < keywordTokens.Length && matches; offset++)
+            {
+                var token = tokens[start + offset];
+                var expected = keywordTokens[offset];
+                var isLast = offset == keywordTokens.Length - 1;
+                matches = string.Equals(token, expected, StringComparison.OrdinalIgnoreCase)
+                    || (isLast && string.Equals(token, expected + "s", StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (matches)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static IEnumerable<string> EnumerateFiles(string directory)
     {

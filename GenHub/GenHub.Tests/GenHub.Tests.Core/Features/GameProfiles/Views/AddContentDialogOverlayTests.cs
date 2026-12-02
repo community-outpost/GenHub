@@ -64,6 +64,41 @@ public class AddContentDialogOverlayTests
     }
 
     /// <summary>
+    /// Verifies Escape closes the dialog, not the settings window, when focus sits outside the dialog.
+    /// </summary>
+    [AvaloniaFact]
+    public void Escape_WithFocusOutsideDialog_ClosesOnlyTheDialog()
+    {
+        var viewModel = CreateViewModel();
+        var window = new GameProfileSettingsWindow { DataContext = viewModel };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var command = viewModel.AddLocalContentCommand.ExecuteAsync(null);
+            Dispatcher.UIThread.RunJobs();
+
+            var overlay = window.GetVisualDescendants().OfType<AddContentDialogOverlay>().Single();
+            var outside = window.GetVisualDescendants()
+                .OfType<Button>()
+                .First(button => button.IsEffectivelyVisible && button.FindAncestorOfType<AddContentDialogOverlay>() == null);
+            Assert.True(outside.Focus());
+            Dispatcher.UIThread.RunJobs();
+
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(command.IsCompleted);
+            Assert.False(overlay.IsVisible);
+            Assert.True(window.IsVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
     /// Verifies the subtype chip follows the picked category and shows only for categories with several subtypes.
     /// </summary>
     [AvaloniaFact]

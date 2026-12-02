@@ -121,6 +121,12 @@ public partial class AddLocalContentViewModel(
     private ContentType _selectedContentType = ContentType.Mod;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the subtype was inferred from imported files rather than picked.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isContentTypeDetected;
+
+    /// <summary>
     /// Gets or sets the selected game type.
     /// </summary>
     [ObservableProperty]
@@ -280,8 +286,9 @@ public partial class AddLocalContentViewModel(
     /// Loads existing content for editing.
     /// </summary>
     /// <param name="item">The item to load.</param>
+    /// <param name="cancellationToken">Token to cancel loading the content.</param>
     /// <returns>A task representing the operation.</returns>
-    public async Task LoadFromManifestAsync(ContentDisplayItem item)
+    public async Task LoadFromManifestAsync(ContentDisplayItem item, CancellationToken cancellationToken = default)
     {
         if (contentStorageService == null)
         {
@@ -317,7 +324,7 @@ public partial class AddLocalContentViewModel(
             var result = await contentStorageService.RetrieveContentAsync(
                 Core.Models.Manifest.ManifestId.Create(_originalManifestId),
                 _stagingPath,
-                _cts?.Token ?? CancellationToken.None);
+                cancellationToken);
 
             if (result.Success)
             {
@@ -328,6 +335,10 @@ public partial class AddLocalContentViewModel(
             {
                 StatusMessage = GetLocalizedString("Profiles.AddLocalContent.StatusLoadFailed", "Failed to load content: {0}", result.FirstError ?? string.Empty);
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -679,12 +690,7 @@ public partial class AddLocalContentViewModel(
 
         if (archivePayloadProcessor != null)
         {
-            await archivePayloadProcessor.ProcessPayloadAsync(
-                _stagingPath,
-                SelectedContentType,
-                SelectedGameType,
-                normalizeInactiveArchives: false,
-                cancellationToken: cancellationToken);
+            await ProcessStagedPayloadAsync(archivePayloadProcessor, cancellationToken);
         }
         else if (Path.GetExtension(filePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
         {
@@ -729,15 +735,24 @@ public partial class AddLocalContentViewModel(
 
         if (archivePayloadProcessor != null)
         {
-            await archivePayloadProcessor.ProcessPayloadAsync(
-                _stagingPath,
-                SelectedContentType,
-                SelectedGameType,
-                normalizeInactiveArchives: false,
-                cancellationToken: cancellationToken);
+            await ProcessStagedPayloadAsync(archivePayloadProcessor, cancellationToken);
         }
 
         return true;
+    }
+
+    private async Task ProcessStagedPayloadAsync(IArchivePayloadProcessor processor, CancellationToken cancellationToken)
+    {
+        await processor.ExtractArchivesSafelyAsync(_stagingPath, SelectedContentType, progress: null, cancellationToken);
+
+        // Map and mission layouts are normalized differently, so the subtype is inferred before normalizing.
+        ApplyInferredContentType();
+        await processor.NormalizeDirectoryStructureAsync(
+            _stagingPath,
+            SelectedContentType,
+            SelectedGameType,
+            normalizeInactiveArchives: false,
+            cancellationToken);
     }
 
     private async Task<bool> ConfirmFileCollisionAsync(string path, string destFile)
@@ -1469,6 +1484,7 @@ public partial class AddLocalContentViewModel(
         if (!_isSyncingSelection)
         {
             _isContentTypeInferred = false;
+            IsContentTypeDetected = false;
             SyncCategoryWith(value);
         }
 
@@ -1549,9 +1565,11 @@ public partial class AddLocalContentViewModel(
     {
         if (!_isContentTypeInferred)
         {
+            IsContentTypeDetected = false;
             return;
         }
 
+        IsContentTypeDetected = Directory.Exists(_stagingPath) && Directory.EnumerateFileSystemEntries(_stagingPath).Any();
         var inferred = AddContentTypeInference.Infer(SelectedCategory, _stagingPath, SourcePath);
         _isSyncingSelection = true;
         try

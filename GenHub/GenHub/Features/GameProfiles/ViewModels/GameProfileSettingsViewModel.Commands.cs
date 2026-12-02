@@ -42,21 +42,22 @@ public partial class GameProfileSettingsViewModel
         GameType? suggestedGameType = null,
         CancellationToken cancellationToken = default)
     {
+        if (_localContentService == null || _contentStorageService == null)
+        {
+            StatusMessage = _localizationService?["GameProfiles.Status.ContentServicesUnavailable"] ?? "Content services unavailable";
+            return;
+        }
+
+        var claim = TryClaimAddContentDialog(cancellationToken);
+        if (claim == null)
+        {
+            return;
+        }
+
         IsDropImportInProgress = true;
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (_localContentService == null || _contentStorageService == null)
-            {
-                StatusMessage = _localizationService?["GameProfiles.Status.ContentServicesUnavailable"] ?? "Content services unavailable";
-                return;
-            }
-
-            if (IsAddContentDialogOpen)
-            {
-                return;
-            }
-
+            claim.Token.ThrowIfCancellationRequested();
             using var vm = CreateAddContentDialog();
 
             if (suggestedContentType.HasValue)
@@ -71,11 +72,11 @@ public partial class GameProfileSettingsViewModel
 
             foreach (var p in paths.Where(p => System.IO.File.Exists(p) || System.IO.Directory.Exists(p)))
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                await vm.ImportContentAsync(p, cancellationToken);
+                claim.Token.ThrowIfCancellationRequested();
+                await vm.ImportContentAsync(p, claim.Token);
             }
 
-            var result = await ShowAddContentDialogAsync(vm);
+            var result = await ShowAddContentDialogAsync(vm, claim.Token);
 
             if (result && vm.CreatedContentItem != null)
             {
@@ -97,7 +98,7 @@ public partial class GameProfileSettingsViewModel
                 await RefreshFiltersAndContentAsync();
             }
         }
-        catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (claim.Token.IsCancellationRequested)
         {
             _logger?.LogInformation(ex, "Dropped file import was cancelled.");
         }
@@ -113,6 +114,7 @@ public partial class GameProfileSettingsViewModel
         finally
         {
             IsDropImportInProgress = false;
+            ReleaseAddContentDialog(claim);
         }
     }
 
@@ -1583,21 +1585,22 @@ public partial class GameProfileSettingsViewModel
     [RelayCommand]
     private async Task AddLocalContentAsync()
     {
+        if (_localContentService == null || _contentStorageService == null)
+        {
+            StatusMessage = "Content services unavailable";
+            return;
+        }
+
+        var claim = IsDropImportInProgress ? null : TryClaimAddContentDialog();
+        if (claim == null)
+        {
+            return;
+        }
+
         try
         {
-            if (_localContentService == null || _contentStorageService == null)
-            {
-                StatusMessage = "Content services unavailable";
-                return;
-            }
-
-            if (IsAddContentDialogOpen)
-            {
-                return;
-            }
-
             using var vm = CreateAddContentDialog();
-            var result = await ShowAddContentDialogAsync(vm);
+            var result = await ShowAddContentDialogAsync(vm, claim.Token);
 
             if (result && vm.CreatedContentItem != null)
             {
@@ -1622,6 +1625,10 @@ public partial class GameProfileSettingsViewModel
             _logger?.LogError(ex, "Error opening Add Local Content dialog");
             StatusMessage = "Error opening dialog";
         }
+        finally
+        {
+            ReleaseAddContentDialog(claim);
+        }
     }
 
     [RelayCommand]
@@ -1636,23 +1643,24 @@ public partial class GameProfileSettingsViewModel
             return;
         }
 
+        if (_localContentService == null || _contentStorageService == null)
+        {
+            StatusMessage = "Content services unavailable";
+            return;
+        }
+
+        var claim = IsDropImportInProgress ? null : TryClaimAddContentDialog();
+        if (claim == null)
+        {
+            return;
+        }
+
         try
         {
-            if (_localContentService == null || _contentStorageService == null)
-            {
-                StatusMessage = "Content services unavailable";
-                return;
-            }
-
-            if (IsAddContentDialogOpen)
-            {
-                return;
-            }
-
             using var vm = CreateAddContentDialog();
-            await vm.LoadFromManifestAsync(contentItem);
+            await vm.LoadFromManifestAsync(contentItem, claim.Token);
 
-            var result = await ShowAddContentDialogAsync(vm);
+            var result = await ShowAddContentDialogAsync(vm, claim.Token);
 
             if (result && vm.CreatedContentItem != null)
             {
@@ -1696,10 +1704,18 @@ public partial class GameProfileSettingsViewModel
                 await RefreshFiltersAndContentAsync();
             }
         }
+        catch (OperationCanceledException ex) when (claim.Token.IsCancellationRequested)
+        {
+            _logger?.LogInformation(ex, "Editing {Name} was cancelled.", contentItem.DisplayName);
+        }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error editing content {Name}", contentItem.DisplayName);
             StatusMessage = "Error editing content";
+        }
+        finally
+        {
+            ReleaseAddContentDialog(claim);
         }
     }
 
@@ -1722,8 +1738,34 @@ public partial class GameProfileSettingsViewModel
         return dialog;
     }
 
-    private async Task<bool> ShowAddContentDialogAsync(AddLocalContentViewModel dialog)
+    private CancellationTokenSource? TryClaimAddContentDialog(CancellationToken cancellationToken = default)
     {
+        if (_addContentDialogClaim != null || IsAddContentDialogOpen)
+        {
+            return null;
+        }
+
+        _addContentDialogClaim = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        return _addContentDialogClaim;
+    }
+
+    private void ReleaseAddContentDialog(CancellationTokenSource claim)
+    {
+        if (ReferenceEquals(_addContentDialogClaim, claim))
+        {
+            _addContentDialogClaim = null;
+        }
+
+        claim.Dispose();
+    }
+
+    private async Task<bool> ShowAddContentDialogAsync(AddLocalContentViewModel dialog, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested || AddContentDialog != null)
+        {
+            return false;
+        }
+
         var closed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         void OnRequestClose(object? sender, bool result) => closed.TrySetResult(result);
 

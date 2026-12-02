@@ -4,9 +4,11 @@ using Moq;
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 using ContentType = GenHub.Core.Models.Enums.ContentType;
+using GameType = GenHub.Core.Models.Enums.GameType;
 
 namespace GenHub.Tests.Core.Features.GameProfiles.ViewModels;
 
@@ -85,6 +87,43 @@ public sealed class AddContentTypeInferenceTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies a mission keyword in a map file name alone makes the import a mission.
+    /// </summary>
+    [Fact]
+    public void Infer_MissionKeywordOnlyInMapName_IsMission()
+    {
+        WriteFile("Maps/Operation Alpha/Operation Alpha.map");
+
+        Assert.Equal(ContentType.Mission, Infer(ProfileContentGroup.Maps, sourcePath: "Downloads"));
+    }
+
+    /// <summary>
+    /// Verifies mission keywords match whole words, so names that merely contain one stay maps.
+    /// </summary>
+    /// <param name="mapName">The staged map name.</param>
+    [Theory]
+    [InlineData("Emission Zone")]
+    [InlineData("Cooperation Valley")]
+    public void Infer_KeywordInsideAWord_IsMap(string mapName)
+    {
+        WriteFile($"Maps/{mapName}/{mapName}.map");
+
+        Assert.Equal(ContentType.Map, Infer(ProfileContentGroup.Maps, sourcePath: mapName + ".zip"));
+    }
+
+    /// <summary>
+    /// Verifies a dotted version in a folder name does not hide the words after it.
+    /// </summary>
+    [Fact]
+    public void Infer_FolderNameWithDottedVersion_KeepsWholeName()
+    {
+        var folder = Path.Combine(_root, "GenTool 1.2 Patch");
+        Directory.CreateDirectory(folder);
+
+        Assert.Equal(ContentType.Patch, Infer(ProfileContentGroup.Addons, folder));
+    }
+
+    /// <summary>
     /// Verifies add-ons default to Addon and a patch-named import is a patch.
     /// </summary>
     /// <param name="sourcePath">The imported path.</param>
@@ -157,6 +196,53 @@ public sealed class AddContentTypeInferenceTests : IDisposable
         vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Mods);
         vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps);
         Assert.Equal(ContentType.MapPack, vm.SelectedContentType);
+    }
+
+    /// <summary>
+    /// Verifies the subtype reads as detected only after files are imported and until the user picks one.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Fact]
+    public async Task IsContentTypeDetected_OnlyAfterImportAndUntilOverriddenAsync()
+    {
+        var source = Path.Combine(_root, "Source");
+        Directory.CreateDirectory(Path.Combine(source, "One"));
+        File.WriteAllText(Path.Combine(source, "One", "One.map"), "map");
+
+        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null);
+        vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps);
+        Assert.False(vm.IsContentTypeDetected);
+
+        await vm.ImportContentAsync(source);
+        Assert.True(vm.IsContentTypeDetected);
+
+        vm.SelectedContentType = ContentType.MapPack;
+        Assert.False(vm.IsContentTypeDetected);
+    }
+
+    /// <summary>
+    /// Verifies the subtype is inferred before the payload is normalized, so normalization uses the final type.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Fact]
+    public async Task ImportContentAsync_NormalizesWithInferredSubtypeAsync()
+    {
+        var source = Path.Combine(_root, "Campaign Missions");
+        Directory.CreateDirectory(Path.Combine(source, "Maps", "Rescue"));
+        File.WriteAllText(Path.Combine(source, "Maps", "Rescue", "Rescue.map"), "map");
+        var processor = new Mock<IArchivePayloadProcessor>();
+
+        using var vm = new AddLocalContentViewModel(Mock.Of<ILocalContentService>(), null, null, null, processor.Object);
+        vm.SelectedCategory = AddLocalContentViewModel.ContentCategories.Single(category => category.Group == ProfileContentGroup.Maps);
+
+        await vm.ImportContentAsync(source);
+
+        processor.Verify(
+            x => x.NormalizeDirectoryStructureAsync(It.IsAny<string>(), ContentType.Mission, It.IsAny<GameType>(), false, It.IsAny<CancellationToken>()),
+            Times.Once);
+        processor.Verify(
+            x => x.NormalizeDirectoryStructureAsync(It.IsAny<string>(), ContentType.Map, It.IsAny<GameType>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     /// <summary>

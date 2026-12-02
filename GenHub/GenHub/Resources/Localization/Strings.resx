@@ -4427,7 +4427,7 @@ This will modify game files and configuration settings at:
     <value>Target game</value>
   </data>
   <data name="Profiles.AddLocalContent.Title" xml:space="preserve">
-    <value>Import Content</value>
+    <value>Add Content</value>
   </data>
   <data name="Profiles.AddLocalContent.TypeLabel" xml:space="preserve">
     <value>Type</value>
@@ -4437,6 +4437,9 @@ This will modify game files and configuration settings at:
   </data>
   <data name="Profiles.AddLocalContent.SubtypeTip" xml:space="preserve">
     <value>Inferred from the imported files. Change it if it is wrong.</value>
+  </data>
+  <data name="Profiles.AddLocalContent.SubtypeChoiceLabel" xml:space="preserve">
+    <value>Subtype</value>
   </data>
   <data name="Profiles.AddLocalContent.NormalizeButton" xml:space="preserve">
     <value>Normalize to .big (Direct Launch)</value>
@@ -5884,7 +5887,7 @@ When you use **Copy Profile**, GenHub duplicates your profile's content configur
 1. **Checklist:** The Content page lists the mods, maps, patches, add-ons and tools installed for the profile's game. Checked items are part of the profile.
 2. **Removing:** Unchecking an item removes it from this profile only. It stays in your library.
 3. **Filter, Sort and Refresh:** Show only Mods, Maps, Addons or Tools, use the sort button to order it by name, release date or enabled items, or by type under All content, or refresh it after installing something new.
-4. **Add Local:** Link external folders or archives without copying them into GenHub.
+4. **Add Content:** Import files, folders, or archives from your drive into your library.
 
 The game installation and game client are chosen on the Game page.</value>
   </data>
@@ -6138,8 +6141,8 @@ Normalization runs safely in the staging area before registration, ensuring your
     <value>Add folders, ZIP archives, and executables as reusable content items.</value>
   </data>
   <data name="Info.Card.local-content.importing.DetailedContent" xml:space="preserve">
-    <value>**The Add Local workflow**
-Use the **Add Local** button in the profile Content tab or library view to register external files into GenHub:
+    <value>**The Add Content workflow**
+Use the **Add Content** button on the profile Content page to register files or folders into GenHub:
 
 * **Folders:** Select an unpacked mod directory or community tool folder on your drive.
 * **ZIP archives:** Select or drop an archive. GenHub extracts files into an isolated staging area for inspection.

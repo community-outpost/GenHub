@@ -32,107 +32,118 @@
             <Grid Grid.Row="1" ColumnDefinitions="320,*" Margin="0,0,0,20">
 
                 <!-- LEFT COLUMN: Form -->
-                <StackPanel Grid.Column="0" Spacing="16" Margin="0,0,24,0">
+                <ScrollViewer Grid.Column="0"
+                              Classes="dialog-scroll"
+                              Margin="0,0,12,0"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="16">
 
-                    <!-- Content Name -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{localization:Localize Profiles.AddLocalContent.NameLabel}" Classes="dialog-label"/>
-                        <TextBox x:Name="ContentNameTextBox" Text="{Binding ContentName}" Watermark="{localization:Localize Profiles.AddLocalContent.NameWatermark}" Classes="form-field"/>
-                    </StackPanel>
+                        <!-- Content Name -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{localization:Localize Profiles.AddLocalContent.NameLabel}" Classes="dialog-label"/>
+                            <TextBox x:Name="ContentNameTextBox" Text="{Binding ContentName}" Watermark="{localization:Localize Profiles.AddLocalContent.NameWatermark}" Classes="form-field"/>
+                        </StackPanel>
 
-                    <!-- Content Type -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{localization:Localize Profiles.AddLocalContent.TypeLabel}" Classes="dialog-label"/>
-                        <ComboBox ItemsSource="{x:Static vm:AddLocalContentViewModel.ContentCategories}"
-                                  SelectedItem="{Binding SelectedCategory}"
-                                  HorizontalAlignment="Stretch"
-                                  Classes="form-field"
-                                  AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.TypeLabel}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:AddContentCategory">
-                                    <Panel>
-                                        <TextBlock Text="{localization:Localize Downloads.Filter.Mods}"
-                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Mods}}" />
-                                        <TextBlock Text="{localization:Localize Downloads.Browser.Filter.Category.Maps}"
-                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Maps}}" />
-                                        <TextBlock Text="{localization:Localize Downloads.Filter.Addons}"
-                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Addons}}" />
-                                        <TextBlock Text="{localization:Localize Downloads.Browser.Filter.Category.Tools}"
-                                                   IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Tools}}" />
-                                        <TextBlock Text="{Binding Source={x:Static core:ContentType.GameClient}, Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"
-                                                   IsVisible="{Binding IsGameClient}" />
-                                    </Panel>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="8"
-                                    IsVisible="{Binding SelectedCategory.HasSubtypeChoice}"
-                                    ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.SubtypeTip}">
-                            <TextBlock Text="{localization:Localize Profiles.AddLocalContent.SubtypeLabel}"
-                                       Classes="dialog-hint"
-                                       VerticalAlignment="Center" />
-                            <ComboBox ItemsSource="{Binding SelectedCategory.ContentTypes}"
-                                      SelectedItem="{Binding SelectedContentType}"
-                                      Classes="form-compact"
-                                      AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.SubtypeLabel}">
+                        <!-- Content Type -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{localization:Localize Profiles.AddLocalContent.TypeLabel}" Classes="dialog-label"/>
+                            <ComboBox ItemsSource="{x:Static vm:AddLocalContentViewModel.ContentCategories}"
+                                      SelectedItem="{Binding SelectedCategory}"
+                                      HorizontalAlignment="Stretch"
+                                      Classes="form-field"
+                                      AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.TypeLabel}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AddContentCategory">
+                                        <Panel>
+                                            <TextBlock Text="{localization:Localize Downloads.Filter.Mods}"
+                                                       IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Mods}}" />
+                                            <TextBlock Text="{localization:Localize Downloads.Browser.Filter.Category.Maps}"
+                                                       IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Maps}}" />
+                                            <TextBlock Text="{localization:Localize Downloads.Filter.Addons}"
+                                                       IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Addons}}" />
+                                            <TextBlock Text="{localization:Localize Downloads.Browser.Filter.Category.Tools}"
+                                                       IsVisible="{Binding Group, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileContentGroup.Tools}}" />
+                                            <TextBlock Text="{Binding Source={x:Static core:ContentType.GameClient}, Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"
+                                                       IsVisible="{Binding IsGameClient}" />
+                                        </Panel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="8"
+                                        IsVisible="{Binding SelectedCategory.HasSubtypeChoice}">
+                                <TextBlock Text="{localization:Localize Profiles.AddLocalContent.SubtypeLabel}"
+                                           Classes="dialog-hint"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding IsContentTypeDetected}"
+                                           ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.SubtypeTip}" />
+                                <TextBlock Text="{localization:Localize Profiles.AddLocalContent.SubtypeChoiceLabel}"
+                                           Classes="dialog-hint"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding !IsContentTypeDetected}" />
+                                <ComboBox ItemsSource="{Binding SelectedCategory.ContentTypes}"
+                                          SelectedItem="{Binding SelectedContentType}"
+                                          Classes="form-compact"
+                                          AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.SubtypeChoiceLabel}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+
+                         <!-- Target Game -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{localization:Localize Profiles.AddLocalContent.TargetGameLabel}" Classes="dialog-label"/>
+                            <ComboBox ItemsSource="{Binding AvailableGameTypes}"
+                                      SelectedItem="{Binding SelectedGameType}"
+                                      HorizontalAlignment="Stretch"
+                                      Classes="form-field">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Converter={x:Static conv:ContentTypeDisplayConverter.Instance}}"/>
+                                        <TextBlock Text="{Binding Converter={x:Static conv:GameTypeDisplayConverter.Instance}}"/>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </StackPanel>
+
+                        <!-- Source -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{localization:Localize Profiles.AddLocalContent.SourceLabel}" Classes="dialog-label"/>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Text="{Binding SourcePath}" IsReadOnly="True" Watermark="{localization:Localize Profiles.AddLocalContent.NoContentSelected}" Classes="form-field" Margin="0,0,6,0"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                    <Button
+                                            Command="{Binding BrowseFolderCommand}"
+                                            ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.BrowseFolder}"
+                                            Classes="icon-action"
+                                            AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.BrowseFolder}">
+                                        <PathIcon Data="{StaticResource ToolIcon.FolderOpenOutline}"   />
+                                    </Button>
+                                    <Button
+                                            Command="{Binding BrowseFileCommand}"
+                                            ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.BrowseFiles}"
+                                            Classes="icon-action"
+                                            AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.BrowseFiles}">
+                                        <PathIcon Data="{StaticResource ToolIcon.PackageVariantClosed}"   />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Status Message -->
+                        <Border Background="{DynamicResource DetailsBackground}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6" Padding="12" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <material:MaterialIcon Grid.Column="0" Kind="AlertCircleOutline" Width="16" Height="16" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
                     </StackPanel>
-
-                     <!-- Target Game -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{localization:Localize Profiles.AddLocalContent.TargetGameLabel}" Classes="dialog-label"/>
-                        <ComboBox ItemsSource="{Binding AvailableGameTypes}"
-                                  SelectedItem="{Binding SelectedGameType}"
-                                  HorizontalAlignment="Stretch"
-                                  Classes="form-field">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={x:Static conv:GameTypeDisplayConverter.Instance}}"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-
-                    <!-- Source -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{localization:Localize Profiles.AddLocalContent.SourceLabel}" Classes="dialog-label"/>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding SourcePath}" IsReadOnly="True" Watermark="{localization:Localize Profiles.AddLocalContent.NoContentSelected}" Classes="form-field" Margin="0,0,6,0"/>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                                <Button
-                                        Command="{Binding BrowseFolderCommand}"
-                                        ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.BrowseFolder}"
-                                        Classes="icon-action"
-                                        AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.BrowseFolder}">
-                                    <PathIcon Data="{StaticResource ToolIcon.FolderOpenOutline}"   />
-                                </Button>
-                                <Button
-                                        Command="{Binding BrowseFileCommand}"
-                                        ToolTip.Tip="{localization:Localize Profiles.AddLocalContent.BrowseFiles}"
-                                        Classes="icon-action"
-                                        AutomationProperties.Name="{localization:Localize Profiles.AddLocalContent.BrowseFiles}">
-                                    <PathIcon Data="{StaticResource ToolIcon.PackageVariantClosed}"   />
-                                </Button>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-
-                    <!-- Status Message -->
-                    <Border Background="{DynamicResource DetailsBackground}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6" Padding="12" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                        <Grid ColumnDefinitions="Auto,*">
-                            <material:MaterialIcon Grid.Column="0" Kind="AlertCircleOutline" Width="16" Height="16" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Top" Margin="0,2,8,0"/>
-                            <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-
-                </StackPanel>
+                </ScrollViewer>
 
                 <!-- RIGHT COLUMN: Tree Preview -->
                 <Border Grid.Column="1" Background="{DynamicResource CardBackground}" CornerRadius="{DynamicResource CardCornerRadius}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" ClipToBounds="True">

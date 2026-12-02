@@ -788,7 +788,7 @@ public class AddLocalContentViewModelTests : IDisposable
     }
 
     /// <summary>
-    /// Verifies that ImportContentAsync invokes IArchivePayloadProcessor when provided.
+    /// Verifies that ImportContentAsync extracts and normalizes through IArchivePayloadProcessor when provided.
     /// </summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
@@ -798,13 +798,6 @@ public class AddLocalContentViewModelTests : IDisposable
         File.WriteAllText(Path.Combine(tempDir, "mod.big"), "mod content");
 
         var archiveProcessorMock = new Mock<IArchivePayloadProcessor>();
-        archiveProcessorMock
-            .Setup(x => x.ProcessPayloadAsync(
-                It.IsAny<string>(),
-                It.IsAny<ContentType>(),
-                It.IsAny<GameType>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
 
         var vm = new AddLocalContentViewModel(
             _localContentServiceMock.Object,
@@ -821,7 +814,14 @@ public class AddLocalContentViewModelTests : IDisposable
         await vm.ImportContentAsync(tempDir);
 
         archiveProcessorMock.Verify(
-            x => x.ProcessPayloadAsync(
+            x => x.ExtractArchivesSafelyAsync(
+                It.IsAny<string>(),
+                ContentType.Mod,
+                null,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        archiveProcessorMock.Verify(
+            x => x.NormalizeDirectoryStructureAsync(
                 It.IsAny<string>(),
                 ContentType.Mod,
                 GameType.ZeroHour,
@@ -1183,11 +1183,10 @@ public class AddLocalContentViewModelTests : IDisposable
 
         var archiveProcessorMock = new Mock<IArchivePayloadProcessor>();
         archiveProcessorMock
-            .Setup(x => x.ProcessPayloadAsync(
+            .Setup(x => x.ExtractArchivesSafelyAsync(
                 It.IsAny<string>(),
-                It.IsAny<ContentType>(),
-                It.IsAny<GameType>(),
-                false,
+                It.IsAny<ContentType?>(),
+                It.IsAny<IProgress<ContentAcquisitionProgress>?>(),
                 It.IsAny<CancellationToken>()))
             .Throws(new OperationCanceledException());
 
