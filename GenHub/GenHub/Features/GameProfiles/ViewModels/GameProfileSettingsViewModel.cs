@@ -1292,28 +1292,9 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
         _isApplyingBranding = true;
         try
         {
-            if (!_isNameCustomized && !string.IsNullOrWhiteSpace(branding.Name))
+            if (string.IsNullOrEmpty(CurrentProfileId))
             {
-                Name = branding.Name;
-            }
-
-            if (!_isColorCustomized && !string.IsNullOrWhiteSpace(branding.Color))
-            {
-                ColorValue = branding.Color;
-                if (GameSettingsViewModel != null)
-                {
-                    GameSettingsViewModel.ColorValue = ColorValue;
-                }
-            }
-
-            if (!_isIconCustomized && !string.IsNullOrWhiteSpace(branding.IconPath))
-            {
-                IconPath = branding.IconPath;
-            }
-
-            if (!_isCoverCustomized)
-            {
-                CoverPath = branding.CoverPath;
+                ApplyNewProfileBranding(branding);
             }
 
             if (branding.GameType != Core.Models.Enums.GameType.Unknown && branding.GameType != GameTypeFilter)
@@ -1333,6 +1314,34 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
         finally
         {
             _isApplyingBranding = false;
+        }
+    }
+
+    /// <summary>Applies the client's name, color, icon and cover to a profile that has not been saved yet.</summary>
+    private void ApplyNewProfileBranding(ProfileBranding branding)
+    {
+        if (!_isNameCustomized && !string.IsNullOrWhiteSpace(branding.Name))
+        {
+            Name = branding.Name;
+        }
+
+        if (!_isColorCustomized && !string.IsNullOrWhiteSpace(branding.Color))
+        {
+            ColorValue = branding.Color;
+            if (GameSettingsViewModel != null)
+            {
+                GameSettingsViewModel.ColorValue = ColorValue;
+            }
+        }
+
+        if (!_isIconCustomized && !string.IsNullOrWhiteSpace(branding.IconPath))
+        {
+            IconPath = branding.IconPath;
+        }
+
+        if (!_isCoverCustomized)
+        {
+            CoverPath = branding.CoverPath;
         }
     }
 
