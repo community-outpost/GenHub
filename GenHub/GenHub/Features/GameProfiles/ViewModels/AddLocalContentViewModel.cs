@@ -960,7 +960,7 @@ public partial class AddLocalContentViewModel(
             var paths = await BrowseFileAction();
             if (paths is { Count: > 0 })
             {
-                await ImportContentsAsync(paths);
+                await ImportContentsAsync(paths, CancellationToken.None);
             }
         }
     }
