@@ -14,8 +14,6 @@ internal static class AddContentTypeInference
 {
     private static readonly char[] NameSeparators = [' ', '-', '_', '.', '(', ')', '[', ']', '{', '}'];
 
-    private static readonly string[] PatchTokens = ["patch", "patches"];
-
     /// <summary>
     /// Infers the content type of staged files.
     /// </summary>
@@ -56,7 +54,7 @@ internal static class AddContentTypeInference
     private static ContentType InferAddonType(string? sourcePath)
     {
         var tokens = Tokenize(GetSourceName(sourcePath));
-        return tokens.Any(token => PatchTokens.Contains(token, StringComparer.OrdinalIgnoreCase))
+        return tokens.Any(token => ContentConstants.PatchKeywords.Contains(token, StringComparer.OrdinalIgnoreCase))
             ? ContentType.Patch
             : ContentType.Addon;
     }
