@@ -1740,20 +1740,21 @@ public partial class GameProfileSettingsViewModel
 
     private CancellationTokenSource? TryClaimAddContentDialog(CancellationToken cancellationToken = default)
     {
-        if (_addContentDialogClaim != null || IsAddContentDialogOpen)
+        if (_cancelAddContentDialogClaim != null || IsAddContentDialogOpen)
         {
             return null;
         }
 
-        _addContentDialogClaim = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        return _addContentDialogClaim;
+        var claim = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _cancelAddContentDialogClaim = claim.Cancel;
+        return claim;
     }
 
     private void ReleaseAddContentDialog(CancellationTokenSource claim)
     {
-        if (ReferenceEquals(_addContentDialogClaim, claim))
+        if (ReferenceEquals(_cancelAddContentDialogClaim?.Target, claim))
         {
-            _addContentDialogClaim = null;
+            _cancelAddContentDialogClaim = null;
         }
 
         claim.Dispose();

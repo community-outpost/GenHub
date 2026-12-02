@@ -94,7 +94,7 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     private readonly List<string> _originalEnabledContentIds = [];
     private readonly HashSet<string> _profilesWithIncompleteSteamLaunchPatch = [];
     private readonly SemaphoreSlim _loadContentSemaphore = new(1, 1);
-    private CancellationTokenSource? _addContentDialogClaim;
+    private Action? _cancelAddContentDialogClaim;
     private GameProfile? _originalProfile; // skipcq: CS-R1137
     private UpdateProfileRequest? _originalGameSettings; // skipcq: CS-R1137
     private bool _originalUseSteamLaunch = true; // skipcq: CS-R1137
@@ -293,7 +293,7 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     /// </summary>
     public void CancelPendingOperations()
     {
-        _addContentDialogClaim?.Cancel();
+        _cancelAddContentDialogClaim?.Invoke();
         AddContentDialog?.CancelCommand.Execute(null);
 
         foreach (var cancel in _pendingInstallCancellations.ToList())
