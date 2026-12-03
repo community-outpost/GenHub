@@ -37,12 +37,13 @@
                         Width="56" Height="56"
                         HorizontalAlignment="Left"
                         CornerRadius="28"
-                        ClipToBounds="True"
                         Background="{DynamicResource SurfaceHoverBrush}"
                         BorderBrush="{Binding ColorValue, Converter={StaticResource ColorToBrushConverter}}"
                         BorderThickness="2">
-                    <Image Source="{Binding IconPath, Mode=OneWay, Converter={StaticResource StringToImageConverter}}"
-                           Stretch="UniformToFill" />
+                    <Border x:Name="ProfileIconClip" CornerRadius="26" ClipToBounds="True">
+                        <Image Source="{Binding IconPath, Mode=OneWay, Converter={StaticResource StringToImageConverter}}"
+                               Stretch="UniformToFill" />
+                    </Border>
                 </Border>
                 <TextBlock x:Name="ProfileNameHeader"
                            Text="{Binding Name, Mode=OneWay}"
