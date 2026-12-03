@@ -53,10 +53,11 @@
     </UserControl.Styles>
 
     <ScrollViewer x:Name="ContentEditorScrollViewer"
+                  Margin="0,0,8,0"
                   VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   BringIntoViewOnFocusChange="False">
-        <StackPanel Margin="32,0,32,24" Spacing="16">
+        <StackPanel Margin="32,0,24,24" Spacing="16">
             <TextBlock Classes="row-hint" Text="{localization:Localize GameProfiles.Content.Summary}" />
 
             <Grid ColumnDefinitions="Auto,Auto,*,Auto">

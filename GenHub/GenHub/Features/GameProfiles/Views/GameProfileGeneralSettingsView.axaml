@@ -65,9 +65,10 @@
     </UserControl.Styles>
 
     <ScrollViewer x:Name="GeneralSettingsScrollViewer"
+                  Margin="0,0,8,0"
                   VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
-        <Panel Margin="32,0,32,24">
+        <Panel Margin="32,0,24,24">
             <StackPanel x:Name="GeneralPage"
                         IsVisible="{Binding SelectedPage, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static vm:ProfileSettingsPage.General}}">
                 <Border Classes="settings-card">

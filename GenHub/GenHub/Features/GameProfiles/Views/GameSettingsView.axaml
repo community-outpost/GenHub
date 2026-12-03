@@ -82,8 +82,8 @@
                 </Button>
             </TextBox.InnerRightContent>
         </TextBox>
-        <ScrollViewer x:Name="SettingsScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BringIntoViewOnFocusChange="False">
-            <StackPanel x:Name="SettingsRows" Margin="32,0,32,24">
+        <ScrollViewer x:Name="SettingsScrollViewer" Margin="0,0,8,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BringIntoViewOnFocusChange="False">
+            <StackPanel x:Name="SettingsRows" Margin="32,0,24,24">
                 <TextBlock x:Name="NoSearchResults"
                            Classes="search-hidden"
                            Text="{localization:Localize GameSettings.Search.NoResults}"

@@ -48,8 +48,8 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="32,0,32,24">
+    <ScrollViewer x:Name="GameSelectionScrollViewer" Margin="0,0,8,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="32,0,24,24">
             <TextBlock Classes="row-hint" Text="{localization:Localize GameProfiles.Game.Summary}" />
 
             <TextBlock Classes="group-header" Text="{localization:Localize GameProfiles.Game.InstallationHeader}" />
