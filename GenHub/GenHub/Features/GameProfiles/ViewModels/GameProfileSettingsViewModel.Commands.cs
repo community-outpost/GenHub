@@ -1082,7 +1082,7 @@ public partial class GameProfileSettingsViewModel
         {
             Name = Name,
             Description = Description,
-            ThemeColor = ColorValue,
+            ThemeColor = ResolveThemeColorToPersist(),
             GameInstallationId = isStandaloneProfile ? null : SelectedGameInstallation?.SourceId,
             WorkspaceStrategy = OriginalWorkspaceStrategy.HasValue && SelectedWorkspaceStrategy != OriginalWorkspaceStrategy.Value
                 ? SelectedWorkspaceStrategy
@@ -1097,6 +1097,20 @@ public partial class GameProfileSettingsViewModel
         PopulateGameSettings(updateRequest, gameSettings);
         updateRequest.UseSteamLaunch = IsSteamLaunchSupported ? UseSteamLaunch : null;
         return updateRequest;
+    }
+
+    /// <summary>Keeps a stored custom color, which the editor displays as the accent, unless branding chose a brand color.</summary>
+    private string? ResolveThemeColorToPersist()
+    {
+        var storedColor = _originalProfile?.ThemeColor;
+        if (ProfileThemeColorResolver.IsBrandColor(ColorValue) ||
+            string.IsNullOrWhiteSpace(storedColor) ||
+            ProfileThemeColorResolver.IsBrandColor(storedColor))
+        {
+            return ColorValue;
+        }
+
+        return storedColor;
     }
 
     /// <summary>Preserves a stored client for unchanged selections while accepting explicit client edits.</summary>

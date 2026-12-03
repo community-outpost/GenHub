@@ -1185,18 +1185,18 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     {
         var fallbackGameType = GameTypeFilter != Core.Models.Enums.GameType.Unknown ? GameTypeFilter : Core.Models.Enums.GameType.ZeroHour;
         var fallbackColor = ProfileAccentColor.Current;
-        var fallbackIcon = GetDefaultIconUri(fallbackGameType);
-        var fallbackCover = GetDefaultCoverUri(fallbackGameType);
+        var fallbackIcon = GetDefaultIconResource(fallbackGameType);
+        var fallbackCover = GetDefaultCoverResource(fallbackGameType);
 
         return new ProfileBranding(ProfileConstants.DefaultProfileName, fallbackColor, fallbackIcon, fallbackCover, fallbackGameType);
     }
 
     private ProfileBranding ResolveStandardGameBranding(string displayName, Core.Models.Enums.GameType gameType)
     {
-        return new ProfileBranding(displayName, ProfileAccentColor.Current, GetDefaultIconUri(gameType), GetDefaultCoverUri(gameType), gameType);
+        return new ProfileBranding(displayName, ProfileAccentColor.Current, GetDefaultIconResource(gameType), GetDefaultCoverResource(gameType), gameType);
     }
 
-    private string GetDefaultIconUri(Core.Models.Enums.GameType gameType)
+    private string GetDefaultIconResource(Core.Models.Enums.GameType gameType)
     {
         var isGenerals = gameType == Core.Models.Enums.GameType.Generals;
         return NormalizeResourcePath(
@@ -1204,7 +1204,7 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
             isGenerals ? UriConstants.GeneralsProfileIconUri : UriConstants.ZeroHourProfileIconUri);
     }
 
-    private string GetDefaultCoverUri(Core.Models.Enums.GameType gameType)
+    private string GetDefaultCoverResource(Core.Models.Enums.GameType gameType)
     {
         var isGenerals = gameType == Core.Models.Enums.GameType.Generals;
         return NormalizeResourcePath(

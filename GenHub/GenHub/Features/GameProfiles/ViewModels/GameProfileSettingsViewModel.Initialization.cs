@@ -71,19 +71,20 @@ public partial class GameProfileSettingsViewModel
             await LoadAvailableContentAsync();
             await RefreshVisibleFiltersAsync();
 
+            var defaultGameType = Core.Models.Enums.GameType.ZeroHour;
             if (AvailableGameInstallations.Any())
             {
                 SelectedGameInstallation = AvailableGameInstallations
                     .OrderByDescending(i => i.GameType == Core.Models.Enums.GameType.ZeroHour)
                     .ThenBy(GetInstallationPriority)
                     .First();
-
-                IconPath = GetDefaultIconUri(SelectedGameInstallation.GameType);
-                CoverPath = GetDefaultCoverUri(SelectedGameInstallation.GameType);
-
-                LoadAvailableIconsAndCovers(SelectedGameInstallation.GameType.ToString());
-                GameTypeFilter = SelectedGameInstallation.GameType;
+                defaultGameType = SelectedGameInstallation.GameType;
+                GameTypeFilter = defaultGameType;
             }
+
+            IconPath = GetDefaultIconResource(defaultGameType);
+            CoverPath = GetDefaultCoverResource(defaultGameType);
+            LoadAvailableIconsAndCovers(defaultGameType.ToString());
 
             GameSettingsViewModel.ColorValue = ColorValue;
 
@@ -274,8 +275,8 @@ public partial class GameProfileSettingsViewModel
         Description = profile.Description ?? string.Empty;
         ColorValue = ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current);
         var profileGameType = profile.GameClient?.GameType ?? Core.Models.Enums.GameType.ZeroHour;
-        IconPath = NormalizeResourcePath(profile.IconPath, GetDefaultIconUri(profileGameType));
-        CoverPath = NormalizeResourcePath(profile.CoverPath, GetDefaultCoverUri(profileGameType));
+        IconPath = NormalizeResourcePath(profile.IconPath, GetDefaultIconResource(profileGameType));
+        CoverPath = NormalizeResourcePath(profile.CoverPath, GetDefaultCoverResource(profileGameType));
         SelectedWorkspaceStrategy = profile.WorkspaceStrategy ?? GetDefaultWorkspaceStrategy();
         OriginalWorkspaceStrategy = profile.WorkspaceStrategy ?? GetDefaultWorkspaceStrategy();
         _originalEnabledContentIds.Clear();

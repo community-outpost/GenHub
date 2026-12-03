@@ -1104,8 +1104,8 @@ public sealed class ProfileContentService(
             Description = $"{ProfileConstants.CreatedWithContentDescriptionPrefix}{manifest.Name}",
             ThemeColor = manifest.Metadata?.ThemeColor ?? GetThemeColorForPublisher(manifest.Publisher?.PublisherType, manifest.TargetGame),
             IconPath = PublisherInfoConstants.GetPublisherLogo(manifest.Publisher?.PublisherType ?? manifest.Publisher?.Name, $"{manifest.Id} {manifest.Name}")
-                       ?? (manifest.Metadata?.IconUrl != null && !manifest.Metadata.IconUrl.Contains("cover", StringComparison.OrdinalIgnoreCase) && !manifest.Metadata.IconUrl.Contains("poster", StringComparison.OrdinalIgnoreCase) ? manifest.Metadata.IconUrl : GetIconPathForGame(manifest.TargetGame)),
-            CoverPath = manifest.Metadata?.CoverUrl ?? GetCoverPathForPublisher(manifest.Publisher?.PublisherType, manifest.TargetGame),
+                       ?? (manifest.Metadata?.IconUrl != null && !manifest.Metadata.IconUrl.Contains("cover", StringComparison.OrdinalIgnoreCase) && !manifest.Metadata.IconUrl.Contains("poster", StringComparison.OrdinalIgnoreCase) ? manifest.Metadata.IconUrl : GetIconPathForGame(gameClient.GameType)),
+            CoverPath = manifest.Metadata?.CoverUrl ?? GetCoverPathForPublisher(manifest.Publisher?.PublisherType, gameClient.GameType),
         };
     }
 

@@ -740,4 +740,134 @@ public class GameProfileSettingsViewModelTests
         Assert.Equal(@"C:\Custom\my-icon.ico", vm.IconPath);
         Assert.Equal(@"C:\Custom\my-cover.jpg", vm.CoverPath);
     }
+
+    /// <summary>
+    /// Verifies that saving an unrelated edit keeps the stored custom color instead of the displayed accent.
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    [Fact]
+    public async Task SaveCommand_ForExistingProfile_PreservesStoredCustomColorAsync()
+    {
+        var mockProfileManager = new Mock<IGameProfileManager>();
+        var mockContentLoader = new Mock<IProfileContentLoader>();
+        var mockManifestPool = new Mock<IContentManifestPool>();
+
+        const string profileId = "custom-color-profile";
+        const string storedColor = "#ABCDEF";
+        var existingProfile = new GameProfile
+        {
+            Id = profileId,
+            Name = "My Profile",
+            ThemeColor = storedColor,
+        };
+
+        mockProfileManager
+            .Setup(p => p.GetProfileAsync(profileId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ProfileOperationResult<GameProfile>.CreateSuccess(existingProfile));
+        mockProfileManager
+            .Setup(p => p.UpdateProfileAsync(profileId, It.IsAny<UpdateProfileRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ProfileOperationResult<GameProfile>.CreateSuccess(existingProfile));
+        mockContentLoader
+            .Setup(c => c.LoadEnabledContentForProfileAsync(existingProfile))
+            .ReturnsAsync([]);
+        mockContentLoader
+            .Setup(c => c.LoadAvailableGameInstallationsAsync())
+            .ReturnsAsync([]);
+        mockContentLoader
+            .Setup(c => c.LoadAvailableContentAsync(It.IsAny<ContentType>(), It.IsAny<ObservableCollection<CoreContentDisplayItem>>(), It.IsAny<IEnumerable<string>>()))
+            .ReturnsAsync([]);
+        mockManifestPool
+            .Setup(m => m.GetAllManifestsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OperationResult<IEnumerable<ContentManifest>>.CreateSuccess([]));
+
+        var vm = new GameProfileSettingsViewModel(
+            mockProfileManager.Object,
+            new Mock<IGameSettingsService>().Object,
+            new Mock<IConfigurationProviderService>().Object,
+            mockContentLoader.Object,
+            null,
+            null,
+            mockManifestPool.Object,
+            null,
+            null,
+            null,
+            null,
+            NullLogger<GameProfileSettingsViewModel>.Instance,
+            NullLogger<GameSettingsViewModel>.Instance);
+
+        await vm.InitializeForProfileAsync(profileId);
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
+
+        vm.SelectedGameInstallation = new GenHub.Features.GameProfiles.ViewModels.ContentDisplayItem
+        {
+            Id = "1.108.steam.gameinstallation.zh",
+            ManifestId = ManifestId.Create("1.108.steam.gameinstallation.zh"),
+            DisplayName = "Zero Hour",
+            ContentType = ContentType.GameInstallation,
+            GameType = GameType.ZeroHour,
+            InstallationType = GameInstallationType.Steam,
+            SourceId = "steam-zh",
+        };
+        vm.EnabledContent.Add(new GenHub.Features.GameProfiles.ViewModels.ContentDisplayItem
+        {
+            ManifestId = ManifestId.Create("1.104.steam.gameclient.zerohour"),
+            DisplayName = "Zero Hour",
+            ContentType = ContentType.GameClient,
+            GameType = GameType.ZeroHour,
+            InstallationType = GameInstallationType.Steam,
+            IsEnabled = true,
+        });
+        vm.Name = "Renamed Profile";
+        await vm.SaveCommand.ExecuteAsync(null);
+
+        mockProfileManager.Verify(
+            p => p.UpdateProfileAsync(
+                profileId,
+                It.Is<UpdateProfileRequest>(r => r.Name == "Renamed Profile" && r.ThemeColor == storedColor),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>
+    /// Verifies that a new profile gets the official Zero Hour icon and cover when no installation exists.
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    [Fact]
+    public async Task InitializeForNewProfileAsync_WithoutInstallations_SetsOfficialArtworkAsync()
+    {
+        var mockContentLoader = new Mock<IProfileContentLoader>();
+        var mockConfigProvider = new Mock<IConfigurationProviderService>();
+        mockContentLoader
+            .Setup(x => x.LoadAvailableGameInstallationsAsync())
+            .ReturnsAsync([]);
+        mockContentLoader
+            .Setup(x => x.LoadAvailableContentAsync(
+                It.IsAny<ContentType>(),
+                It.IsAny<ObservableCollection<CoreContentDisplayItem>>(),
+                It.IsAny<IReadOnlyList<string>>()))
+            .ReturnsAsync([]);
+        mockConfigProvider
+            .Setup(x => x.GetDefaultWorkspaceStrategy())
+            .Returns(WorkspaceStrategy.HardLink);
+
+        var vm = new GameProfileSettingsViewModel(
+            null!,
+            new Mock<IGameSettingsService>().Object,
+            mockConfigProvider.Object,
+            mockContentLoader.Object,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            NullLogger<GameProfileSettingsViewModel>.Instance,
+            NullLogger<GameSettingsViewModel>.Instance);
+
+        await vm.InitializeForNewProfileAsync();
+
+        Assert.Equal(UriConstants.ZeroHourProfileIconUri, vm.IconPath);
+        Assert.Equal(UriConstants.ZeroHourProfileCoverUri, vm.CoverPath);
+    }
 }
