@@ -181,8 +181,8 @@
             </Border>
 
             <!-- Clients List / Loading Area -->
-            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="28,16,36,24" Spacing="12">
+            <ScrollViewer x:Name="ClientListScrollViewer" Grid.Row="2" Margin="0,0,8,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="28,16,28,24" Spacing="12">
                     <!-- Loading Indicator -->
                     <StackPanel IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Margin="0,64" Spacing="10">
                         <ProgressBar IsIndeterminate="True" Width="220" Foreground="{DynamicResource AccentBrush}" />

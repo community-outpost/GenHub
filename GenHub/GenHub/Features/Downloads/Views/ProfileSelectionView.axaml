@@ -225,7 +225,7 @@
                 </Grid>
             </Border>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
+            <ScrollViewer x:Name="ProfileListScrollViewer" Grid.Row="1" Margin="0,0,8,0" VerticalScrollBarVisibility="Auto" Padding="24,20,16,20">
                 <StackPanel Spacing="20">
                     <StackPanel IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Margin="0,64" Spacing="10">
                         <ProgressBar IsIndeterminate="True" Width="220" Foreground="{DynamicResource AccentBrush}" />
