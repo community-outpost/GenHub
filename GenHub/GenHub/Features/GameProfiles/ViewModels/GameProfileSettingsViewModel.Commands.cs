@@ -1082,7 +1082,7 @@ public partial class GameProfileSettingsViewModel
         {
             Name = Name,
             Description = Description,
-            ThemeColor = ColorValue,
+            ThemeColor = ResolveThemeColorToPersist(),
             GameInstallationId = isStandaloneProfile ? null : SelectedGameInstallation?.SourceId,
             WorkspaceStrategy = OriginalWorkspaceStrategy.HasValue && SelectedWorkspaceStrategy != OriginalWorkspaceStrategy.Value
                 ? SelectedWorkspaceStrategy
@@ -1097,6 +1097,20 @@ public partial class GameProfileSettingsViewModel
         PopulateGameSettings(updateRequest, gameSettings);
         updateRequest.UseSteamLaunch = IsSteamLaunchSupported ? UseSteamLaunch : null;
         return updateRequest;
+    }
+
+    /// <summary>Keeps a stored custom color, which the editor displays as the accent, unless branding chose a brand color.</summary>
+    private string? ResolveThemeColorToPersist()
+    {
+        var storedColor = _originalProfile?.ThemeColor;
+        if (ProfileThemeColorResolver.IsBrandColor(ColorValue) ||
+            string.IsNullOrWhiteSpace(storedColor) ||
+            ProfileThemeColorResolver.IsBrandColor(storedColor))
+        {
+            return ColorValue;
+        }
+
+        return storedColor;
     }
 
     /// <summary>Preserves a stored client for unchanged selections while accepting explicit client edits.</summary>
@@ -1509,49 +1523,6 @@ public partial class GameProfileSettingsViewModel
             _localizationService?.GetString(InvalidCustomImageTitleKey) ?? DefaultInvalidCustomImageTitle,
             _localizationService?.GetString(InvalidCustomImageMessageKey) ?? DefaultInvalidCustomImageMessage);
         return null;
-    }
-
-    [RelayCommand]
-    private void RandomizeColor()
-    {
-        var colors = new List<string>
-        {
-            "#1976D2", "#388E3C", "#FBC02D", "#FF5722", "#7B1FA2",
-            "#D32F2F", "#0097A7", "#689F38", "#AFB42B", "#0288D1",
-            "#C2185B", "#512DA8",
-        };
-
-        ColorValue = colors[System.Security.Cryptography.RandomNumberGenerator.GetInt32(colors.Count)];
-        _isColorCustomized = true;
-        if (GameSettingsViewModel != null)
-        {
-            GameSettingsViewModel.ColorValue = ColorValue;
-        }
-
-        StatusMessage = $"Color randomized to {ColorValue}";
-        _logger?.LogInformation("Randomized profile color to {ColorValue}", ColorValue);
-    }
-
-    [RelayCommand]
-    private void SelectThemeColor(string? color)
-    {
-        if (!string.IsNullOrEmpty(color))
-        {
-            ColorValue = color;
-            _isColorCustomized = true;
-            if (GameSettingsViewModel != null)
-            {
-                GameSettingsViewModel.ColorValue = ColorValue;
-            }
-
-            StatusMessage = $"Selected theme color {color}";
-            _logger?.LogInformation("Selected theme color {ColorValue}", color);
-        }
-        else
-        {
-            StatusMessage = "Invalid color selected";
-            _logger?.LogWarning("Invalid color parameter passed to SelectThemeColor");
-        }
     }
 
     [RelayCommand]

@@ -3271,9 +3271,6 @@
   <data name="GameProfiles.Window.HotswapMode" xml:space="preserve">
     <value>РЕЖИМ ГОРЯЧЕЙ ЗАМЕНЫ</value>
   </data>
-  <data name="GameProfiles.Window.RandomizeColor" xml:space="preserve">
-    <value>Случайный цвет</value>
-  </data>
   <data name="GameProfiles.Window.ToggleFullscreen" xml:space="preserve">
     <value>Полноэкранный режим</value>
   </data>
@@ -3387,12 +3384,6 @@
   </data>
   <data name="GameProfiles.General.SteamLaunchDescription" xml:space="preserve">
     <value>Запускает игру через Steam, чтобы учитывалось время игры и работал оверлей.</value>
-  </data>
-  <data name="GameProfiles.General.ThemeCustomization" xml:space="preserve">
-    <value>Настройка темы</value>
-  </data>
-  <data name="GameProfiles.General.PrimaryColor" xml:space="preserve">
-    <value>Основной цвет интерфейса</value>
   </data>
   <data name="GameProfiles.Navigation.General" xml:space="preserve">
     <value>Общие</value>
@@ -3714,96 +3705,6 @@
   </data>
   <data name="GameSettings.Go.GameSpyIpWatermark" xml:space="preserve">
     <value>Введите IP или домен GameSpy...</value>
-  </data>
-  <data name="Theme.Color.Red" xml:space="preserve">
-    <value>Красный</value>
-  </data>
-  <data name="Theme.Color.Pink" xml:space="preserve">
-    <value>Розовый</value>
-  </data>
-  <data name="Theme.Color.DeepPink" xml:space="preserve">
-    <value>Темно-розовый</value>
-  </data>
-  <data name="Theme.Color.Purple" xml:space="preserve">
-    <value>Пурпурный</value>
-  </data>
-  <data name="Theme.Color.DeepPurple" xml:space="preserve">
-    <value>Темно-пурпурный</value>
-  </data>
-  <data name="Theme.Color.Indigo" xml:space="preserve">
-    <value>Индиго</value>
-  </data>
-  <data name="Theme.Color.DeepIndigo" xml:space="preserve">
-    <value>Темно-индиго</value>
-  </data>
-  <data name="Theme.Color.Blue" xml:space="preserve">
-    <value>Синий</value>
-  </data>
-  <data name="Theme.Color.DarkBlue" xml:space="preserve">
-    <value>Темно-синий</value>
-  </data>
-  <data name="Theme.Color.LightBlue" xml:space="preserve">
-    <value>Голубой</value>
-  </data>
-  <data name="Theme.Color.CyanBlue" xml:space="preserve">
-    <value>Сине-бирюзовый</value>
-  </data>
-  <data name="Theme.Color.MediumBlue" xml:space="preserve">
-    <value>Средне-синий</value>
-  </data>
-  <data name="Theme.Color.Cyan" xml:space="preserve">
-    <value>Бирюзовый</value>
-  </data>
-  <data name="Theme.Color.DarkCyan" xml:space="preserve">
-    <value>Темно-бирюзовый</value>
-  </data>
-  <data name="Theme.Color.Teal" xml:space="preserve">
-    <value>Цвет морской волны</value>
-  </data>
-  <data name="Theme.Color.DarkTeal" xml:space="preserve">
-    <value>Темный цвет морской волны</value>
-  </data>
-  <data name="Theme.Color.Green" xml:space="preserve">
-    <value>Зеленый</value>
-  </data>
-  <data name="Theme.Color.DarkGreen" xml:space="preserve">
-    <value>Темно-зеленый</value>
-  </data>
-  <data name="Theme.Color.LightGreen" xml:space="preserve">
-    <value>Светло-зеленый</value>
-  </data>
-  <data name="Theme.Color.OliveGreen" xml:space="preserve">
-    <value>Оливковый</value>
-  </data>
-  <data name="Theme.Color.Lime" xml:space="preserve">
-    <value>Лаймовый</value>
-  </data>
-  <data name="Theme.Color.Yellow" xml:space="preserve">
-    <value>Желтый</value>
-  </data>
-  <data name="Theme.Color.Amber" xml:space="preserve">
-    <value>Янтарный</value>
-  </data>
-  <data name="Theme.Color.Orange" xml:space="preserve">
-    <value>Оранжевый</value>
-  </data>
-  <data name="Theme.Color.DarkOrange" xml:space="preserve">
-    <value>Темно-оранжевый</value>
-  </data>
-  <data name="Theme.Color.DeepOrange" xml:space="preserve">
-    <value>Насыщенный оранжевый</value>
-  </data>
-  <data name="Theme.Color.DarkOrangeRed" xml:space="preserve">
-    <value>Красно-оранжевый</value>
-  </data>
-  <data name="Theme.Color.Brown" xml:space="preserve">
-    <value>Коричневый</value>
-  </data>
-  <data name="Theme.Color.BlueGrey" xml:space="preserve">
-    <value>Серо-синий</value>
-  </data>
-  <data name="Theme.Color.DarkGrey" xml:space="preserve">
-    <value>Темно-серый</value>
   </data>
   <data name="Tools.Dialog.PluginFileType" xml:space="preserve">
     <value>Сборка плагина инструмента</value>
@@ -4579,9 +4480,6 @@
   <data name="Profiles.Settings.PublisherLocalHint" xml:space="preserve">
     <value>Издатель будет установлен как «GenHub (Local)» для локального контента</value>
   </data>
-  <data name="Profiles.Settings.RandomizeColorTooltip" xml:space="preserve">
-    <value>Случайный цвет</value>
-  </data>
   <data name="Profiles.Settings.SaveTooltip" xml:space="preserve">
     <value>Сохранить изменения профиля (Ctrl+S)</value>
   </data>
@@ -4602,9 +4500,6 @@
   </data>
   <data name="Profiles.Settings.TargetGameHint" xml:space="preserve">
     <value>Укажите, к какой версии игры относится этот исполняемый файл</value>
-  </data>
-  <data name="Profiles.Settings.ThemeColor" xml:space="preserve">
-    <value>Цвет темы</value>
   </data>
   <data name="Profiles.Settings.WorkspaceStrategy" xml:space="preserve">
     <value>Стратегия рабочей области</value>
@@ -6019,17 +5914,17 @@ GenHub передает аргументы командной строки на�
 Страница «Игра» выбирает обнаруженную игру, которую запускает профиль (Steam, EA App или диск), и игровой клиент. Профиль использует одну установку и один клиент. Если выбор установки другой игры удалит контент для текущей игры, GenHub сначала запросит подтверждение, затем удалит этот контент.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.Title" xml:space="preserve">
-    <value>Иконки, обложки и цвет темы</value>
+    <value>Иконки и обложки</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.Content" xml:space="preserve">
     <value>Визуальная идентичность карточки профиля.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.DetailedContent" xml:space="preserve">
     <value>**Иконки и обложки:**
-Выберите иконку и обложку из встроенных галерей или укажите собственные файлы изображений через Обзор. Иконка представляет профиль в списках и ярлыках; обложка заполняет шапку карточки профиля.
+Выберите иконку и обложку Generals или Zero Hour либо укажите собственные файлы изображений через Обзор. Иконка представляет профиль в списках и ярлыках; обложка заполняет шапку карточки профиля.
 
-**Цвет темы:**
-Палитра задаёт акцентный цвет профиля для шапки редактора и карточки профиля. Кнопка-кубик рядом с Сохранить выбирает случайный цвет.</value>
+**Цвет:**
+Профили используют акцентный цвет, выбранный в Настройках. Профили Generals Online, The Super Hackers и Community Outpost сохраняют собственный фирменный цвет.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-launch.Title" xml:space="preserve">
     <value>Стратегия рабочей области и аргументы запуска</value>
@@ -9748,17 +9643,8 @@ GenHub связывает запуск модификаций со Steam, отк
   <data name="GameProfiles.Resources.IconFormat" xml:space="preserve">
     <value>Значок {0}</value>
   </data>
-  <data name="GameProfiles.Resources.LogoFormat" xml:space="preserve">
-    <value>Логотип {0}</value>
-  </data>
   <data name="GameProfiles.Resources.CoverFormat" xml:space="preserve">
     <value>Обложка {0}</value>
-  </data>
-  <data name="GameProfiles.Resources.CoverAltFormat" xml:space="preserve">
-    <value>Обложка {0} (альт.)</value>
-  </data>
-  <data name="GameProfiles.Resources.DefaultBackground" xml:space="preserve">
-    <value>Фон по умолчанию</value>
   </data>
   <data name="GameProfiles.Launcher.Notify.SelectProfileFileFailedFormat" xml:space="preserve">
     <value>Не удалось выбрать файл профиля: {0}</value>

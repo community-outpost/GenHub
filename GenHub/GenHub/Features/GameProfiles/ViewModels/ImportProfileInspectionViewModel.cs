@@ -9,6 +9,7 @@ using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.Notifications;
 using GenHub.Core.Models.Content;
 using GenHub.Core.Models.GameProfile;
+using GenHub.Features.GameProfiles.Helpers;
 using GenHub.Features.GameProfiles.Services;
 using Microsoft.Extensions.Logging;
 using System;
@@ -54,8 +55,8 @@ public sealed partial class ImportProfileInspectionViewModel(
     private string _publisher = ProfileSharingConstants.DefaultCommunityPublisherName;
 
     [ObservableProperty]
-    private string _themeColor = !string.IsNullOrEmpty(inspectionResult?.ProfileMetadata.ThemeColor)
-        ? inspectionResult.ProfileMetadata.ThemeColor
+    private string _themeColor = inspectionResult != null
+        ? ProfileThemeColorResolver.Resolve(inspectionResult.ProfileMetadata.ThemeColor, ProfileAccentColor.Current)
         : ProfileSharingConstants.DefaultShareAccentColor;
 
     [ObservableProperty]

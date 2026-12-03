@@ -3,6 +3,7 @@ using GenHub.Core.Extensions;
 using GenHub.Core.Helpers;
 using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameProfile;
+using GenHub.Features.GameProfiles.Helpers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -21,6 +22,11 @@ public partial class GameProfileSettingsViewModel
     /// The default game type name representing Zero Hour.
     /// </summary>
     private const string ZeroHourName = "ZeroHour";
+
+    /// <summary>
+    /// The game type name representing Generals.
+    /// </summary>
+    private const string GeneralsName = "Generals";
 
     /// <summary>
     /// Initializes the view model for creating a new profile.
@@ -50,9 +56,8 @@ public partial class GameProfileSettingsViewModel
             OnPropertyChanged(nameof(CanShareProfile));
             Name = ProfileConstants.DefaultProfileName;
             Description = string.Empty;
-            ColorValue = ProfileSharingConstants.DefaultThemeColor;
+            ColorValue = ProfileAccentColor.Current;
             _isNameCustomized = false;
-            _isColorCustomized = false;
             _isIconCustomized = false;
             _isCoverCustomized = false;
             SelectedWorkspaceStrategy = GetDefaultWorkspaceStrategy();
@@ -66,23 +71,20 @@ public partial class GameProfileSettingsViewModel
             await LoadAvailableContentAsync();
             await RefreshVisibleFiltersAsync();
 
+            var defaultGameType = Core.Models.Enums.GameType.ZeroHour;
             if (AvailableGameInstallations.Any())
             {
                 SelectedGameInstallation = AvailableGameInstallations
                     .OrderByDescending(i => i.GameType == Core.Models.Enums.GameType.ZeroHour)
                     .ThenBy(GetInstallationPriority)
                     .First();
-
-                IconPath = NormalizeResourcePath(
-                    _profileResourceService?.GetDefaultIconPath(SelectedGameInstallation.GameType.ToString()),
-                    Core.Constants.UriConstants.DefaultIconUri);
-                CoverPath = NormalizeResourcePath(
-                    _profileResourceService?.GetDefaultCoverPath(SelectedGameInstallation.GameType.ToString()),
-                    string.Empty);
-
-                LoadAvailableIconsAndCovers(SelectedGameInstallation.GameType.ToString());
-                GameTypeFilter = SelectedGameInstallation.GameType;
+                defaultGameType = SelectedGameInstallation.GameType;
+                GameTypeFilter = defaultGameType;
             }
+
+            IconPath = GetDefaultIconResource(defaultGameType);
+            CoverPath = GetDefaultCoverResource(defaultGameType);
+            LoadAvailableIconsAndCovers(defaultGameType.ToString());
 
             GameSettingsViewModel.ColorValue = ColorValue;
 
@@ -271,12 +273,10 @@ public partial class GameProfileSettingsViewModel
         _originalProfile = profile;
         Name = profile.Name;
         Description = profile.Description ?? string.Empty;
-        ColorValue = profile.ThemeColor ?? ProfileSharingConstants.DefaultThemeColor;
-        var defaultIconPath = _profileResourceService?.GetDefaultIconPath(profile.GameClient?.GameType.ToString() ?? ZeroHourName)
-            ?? Core.Constants.UriConstants.DefaultIconUri;
-        IconPath = NormalizeResourcePath(profile.IconPath, defaultIconPath);
-        var defaultCoverPath = _profileResourceService?.GetDefaultCoverPath(profile.GameClient?.GameType.ToString() ?? ZeroHourName) ?? string.Empty;
-        CoverPath = NormalizeResourcePath(profile.CoverPath, defaultCoverPath);
+        ColorValue = ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current);
+        var profileGameType = profile.GameClient?.GameType ?? Core.Models.Enums.GameType.ZeroHour;
+        IconPath = NormalizeResourcePath(profile.IconPath, GetDefaultIconResource(profileGameType));
+        CoverPath = NormalizeResourcePath(profile.CoverPath, GetDefaultCoverResource(profileGameType));
         SelectedWorkspaceStrategy = profile.WorkspaceStrategy ?? GetDefaultWorkspaceStrategy();
         OriginalWorkspaceStrategy = profile.WorkspaceStrategy ?? GetDefaultWorkspaceStrategy();
         _originalEnabledContentIds.Clear();
@@ -297,7 +297,6 @@ public partial class GameProfileSettingsViewModel
     private void DetermineLoadedProfileCustomizationState(GameProfile profile)
     {
         _isNameCustomized = IsNameCustomizedByUser(profile);
-        _isColorCustomized = IsColorCustomizedByUser(profile);
         _isIconCustomized = IsIconCustomizedByUser(profile);
         _isCoverCustomized = IsCoverCustomizedByUser(profile);
     }
@@ -418,32 +417,6 @@ public partial class GameProfileSettingsViewModel
 
         return generatedNames.Any(n => name.Equals(n, StringComparison.OrdinalIgnoreCase)) ||
                generatedNamePrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Helper for profile customization state")]
-    private bool IsColorCustomizedByUser(GameProfile profile)
-    {
-        if (string.IsNullOrWhiteSpace(profile.ThemeColor))
-        {
-            return false;
-        }
-
-        string[] standardColors =
-        [
-            ProfileSharingConstants.DefaultThemeColor,
-            "#5E35B1",
-            UiConstants.GeneralsThemeColor,
-            UiConstants.ZeroHourThemeColor,
-            SuperHackersConstants.ZeroHourThemeColor,
-            SuperHackersConstants.GeneralsThemeColor,
-            "#D32F2F",
-            GeneralsOnlineConstants.ThemeColor,
-            "#0D47A1",
-            CommunityOutpostConstants.ThemeColor,
-            "#2E7D32",
-        ];
-
-        return standardColors.All(c => !string.Equals(c, profile.ThemeColor, StringComparison.OrdinalIgnoreCase));
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "Helper for profile customization state")]

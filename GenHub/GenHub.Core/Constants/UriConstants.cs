@@ -39,6 +39,26 @@ public static class UriConstants
     public const string ZeroHourIconUri = "avares://GenHub/Assets/Icons/zerohour-icon.png";
 
     /// <summary>
+    /// Default profile icon URI for Generals.
+    /// </summary>
+    public const string GeneralsProfileIconUri = "avares://GenHub/Assets/Icons/generals-icon-official.png";
+
+    /// <summary>
+    /// Default profile icon URI for Zero Hour.
+    /// </summary>
+    public const string ZeroHourProfileIconUri = "avares://GenHub/Assets/Icons/zerohour-icon-official.png";
+
+    /// <summary>
+    /// Default profile cover URI for Generals.
+    /// </summary>
+    public const string GeneralsProfileCoverUri = "avares://GenHub/Assets/Covers/generals-cover-official.jpg";
+
+    /// <summary>
+    /// Default profile cover URI for Zero Hour.
+    /// </summary>
+    public const string ZeroHourProfileCoverUri = "avares://GenHub/Assets/Covers/zerohour-cover-official.jpg";
+
+    /// <summary>
     /// Default icon URI for unknown game types.
     /// </summary>
     public const string DefaultIconUri = "avares://GenHub/Assets/Icons/generalshub-icon.png";
@@ -104,6 +124,16 @@ public static class UriConstants
     /// Filename for Zero Hour icon.
     /// </summary>
     public const string ZeroHourIconFilename = "zerohour-icon.png";
+
+    /// <summary>
+    /// Filename for the default Generals profile icon.
+    /// </summary>
+    public const string GeneralsProfileIconFilename = "generals-icon-official.png";
+
+    /// <summary>
+    /// Filename for the default Zero Hour profile icon.
+    /// </summary>
+    public const string ZeroHourProfileIconFilename = "zerohour-icon-official.png";
 
     /// <summary>
     /// Substring marker for Zero Hour icon asset.
@@ -196,6 +226,16 @@ public static class UriConstants
     /// Filename for Zero Hour cover.
     /// </summary>
     public const string ZeroHourCoverFilename = "zerohour-cover.png";
+
+    /// <summary>
+    /// Filename for the default Generals profile cover.
+    /// </summary>
+    public const string GeneralsProfileCoverFilename = "generals-cover-official.jpg";
+
+    /// <summary>
+    /// Filename for the default Zero Hour profile cover.
+    /// </summary>
+    public const string ZeroHourProfileCoverFilename = "zerohour-cover-official.jpg";
 
     /// <summary>
     /// Substring marker for Zero Hour cover asset.
