@@ -84,8 +84,8 @@
                                 IsPaneOpen="{Binding IsPaneOpen, Mode=TwoWay}"
                                 OpenPaneLength="{Binding OpenPaneLength, Mode=TwoWay}"
                                 ItemTemplate="{StaticResource SettingsSectionItemTemplate}">
-  <ScrollViewer x:Name="SettingsScrollViewer" Focusable="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BringIntoViewOnFocusChange="False">
-    <StackPanel Margin="32,24" Spacing="24" MaxWidth="840">
+  <ScrollViewer x:Name="SettingsScrollViewer" Margin="0,0,8,0" Focusable="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BringIntoViewOnFocusChange="False">
+    <StackPanel Margin="32,24,24,24" Spacing="24" MaxWidth="840">
 
       <!-- Header -->
       <StackPanel Spacing="6" Margin="0,0,0,8">
