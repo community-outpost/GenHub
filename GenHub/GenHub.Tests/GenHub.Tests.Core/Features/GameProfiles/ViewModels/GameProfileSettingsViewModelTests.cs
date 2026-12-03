@@ -511,7 +511,7 @@ public class GameProfileSettingsViewModelTests
         // Assert 1: Updates to Generals branding
         Assert.Equal("Command & Conquer: Generals", vm.Name);
         Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
-        Assert.Equal(UriConstants.GeneralsIconUri, vm.IconPath);
+        Assert.Equal(UriConstants.GeneralsProfileIconUri, vm.IconPath);
 
         // Act 2: Disable / remove Generals installation
         await vm.DisableContentCommand.ExecuteAsync(vmGeneralsItem);
@@ -526,7 +526,7 @@ public class GameProfileSettingsViewModelTests
         // Assert 3: Updates to Zero Hour branding
         Assert.Equal("Zero Hour", vm.Name);
         Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
-        Assert.Equal(UriConstants.ZeroHourIconUri, vm.IconPath);
+        Assert.Equal(UriConstants.ZeroHourProfileIconUri, vm.IconPath);
     }
 
     /// <summary>

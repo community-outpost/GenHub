@@ -39,6 +39,26 @@ public static class UriConstants
     public const string ZeroHourIconUri = "avares://GenHub/Assets/Icons/zerohour-icon.png";
 
     /// <summary>
+    /// Default profile icon URI for Generals.
+    /// </summary>
+    public const string GeneralsProfileIconUri = "avares://GenHub/Assets/Icons/generals-icon-official.png";
+
+    /// <summary>
+    /// Default profile icon URI for Zero Hour.
+    /// </summary>
+    public const string ZeroHourProfileIconUri = "avares://GenHub/Assets/Icons/zerohour-icon-official.png";
+
+    /// <summary>
+    /// Default profile cover URI for Generals.
+    /// </summary>
+    public const string GeneralsProfileCoverUri = "avares://GenHub/Assets/Covers/generals-cover-official.jpg";
+
+    /// <summary>
+    /// Default profile cover URI for Zero Hour.
+    /// </summary>
+    public const string ZeroHourProfileCoverUri = "avares://GenHub/Assets/Covers/zerohour-cover-official.jpg";
+
+    /// <summary>
     /// Default icon URI for unknown game types.
     /// </summary>
     public const string DefaultIconUri = "avares://GenHub/Assets/Icons/generalshub-icon.png";

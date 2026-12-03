@@ -3271,9 +3271,6 @@
   <data name="GameProfiles.Window.HotswapMode" xml:space="preserve">
     <value>РЕЖИМ ГОРЯЧЕЙ ЗАМЕНЫ</value>
   </data>
-  <data name="GameProfiles.Window.RandomizeColor" xml:space="preserve">
-    <value>Случайный цвет</value>
-  </data>
   <data name="GameProfiles.Window.ToggleFullscreen" xml:space="preserve">
     <value>Полноэкранный режим</value>
   </data>
@@ -3387,9 +3384,6 @@
   </data>
   <data name="GameProfiles.General.SteamLaunchDescription" xml:space="preserve">
     <value>Запускает игру через Steam, чтобы учитывалось время игры и работал оверлей.</value>
-  </data>
-  <data name="GameProfiles.General.ThemeCustomization" xml:space="preserve">
-    <value>Настройка темы</value>
   </data>
   <data name="GameProfiles.Navigation.General" xml:space="preserve">
     <value>Общие</value>
@@ -4486,9 +4480,6 @@
   <data name="Profiles.Settings.PublisherLocalHint" xml:space="preserve">
     <value>Издатель будет установлен как «GenHub (Local)» для локального контента</value>
   </data>
-  <data name="Profiles.Settings.RandomizeColorTooltip" xml:space="preserve">
-    <value>Случайный цвет</value>
-  </data>
   <data name="Profiles.Settings.SaveTooltip" xml:space="preserve">
     <value>Сохранить изменения профиля (Ctrl+S)</value>
   </data>
@@ -4509,9 +4500,6 @@
   </data>
   <data name="Profiles.Settings.TargetGameHint" xml:space="preserve">
     <value>Укажите, к какой версии игры относится этот исполняемый файл</value>
-  </data>
-  <data name="Profiles.Settings.ThemeColor" xml:space="preserve">
-    <value>Цвет темы</value>
   </data>
   <data name="Profiles.Settings.WorkspaceStrategy" xml:space="preserve">
     <value>Стратегия рабочей области</value>

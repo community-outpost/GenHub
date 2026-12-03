@@ -3271,9 +3271,6 @@
   <data name="GameProfiles.Window.HotswapMode" xml:space="preserve">
     <value>وضع التبديل السريع</value>
   </data>
-  <data name="GameProfiles.Window.RandomizeColor" xml:space="preserve">
-    <value>لون عشوائي</value>
-  </data>
   <data name="GameProfiles.Window.ToggleFullscreen" xml:space="preserve">
     <value>تبديل وضع ملء الشاشة</value>
   </data>
@@ -3387,9 +3384,6 @@
   </data>
   <data name="GameProfiles.General.SteamLaunchDescription" xml:space="preserve">
     <value>يشغّل اللعبة عبر Steam ليتتبع وقت اللعب ويعرض الواجهة المضمّنة.</value>
-  </data>
-  <data name="GameProfiles.General.ThemeCustomization" xml:space="preserve">
-    <value>تخصيص السمة</value>
   </data>
   <data name="GameProfiles.Navigation.General" xml:space="preserve">
     <value>عام</value>
@@ -4486,9 +4480,6 @@
   <data name="Profiles.Settings.PublisherLocalHint" xml:space="preserve">
     <value>سيتم تعيين الناشر كـ 'GenHub (Local)' للمحتوى المحلي</value>
   </data>
-  <data name="Profiles.Settings.RandomizeColorTooltip" xml:space="preserve">
-    <value>لون عشوائي</value>
-  </data>
   <data name="Profiles.Settings.SaveTooltip" xml:space="preserve">
     <value>حفظ تغييرات الملف الشخصي (Ctrl+S)</value>
   </data>
@@ -4509,9 +4500,6 @@
   </data>
   <data name="Profiles.Settings.TargetGameHint" xml:space="preserve">
     <value>حدد إصدار اللعبة الذي ينتمي إليه هذا الملف التنفيذي</value>
-  </data>
-  <data name="Profiles.Settings.ThemeColor" xml:space="preserve">
-    <value>لون السمة</value>
   </data>
   <data name="Profiles.Settings.WorkspaceStrategy" xml:space="preserve">
     <value>استراتيجية مساحة العمل</value>

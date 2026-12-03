@@ -24,6 +24,11 @@ public partial class GameProfileSettingsViewModel
     private const string ZeroHourName = "ZeroHour";
 
     /// <summary>
+    /// The game type name representing Generals.
+    /// </summary>
+    private const string GeneralsName = "Generals";
+
+    /// <summary>
     /// Initializes the view model for creating a new profile.
     /// </summary>
     /// <returns>A task representing the asynchronous operation.</returns>
@@ -73,12 +78,8 @@ public partial class GameProfileSettingsViewModel
                     .ThenBy(GetInstallationPriority)
                     .First();
 
-                IconPath = NormalizeResourcePath(
-                    _profileResourceService?.GetDefaultIconPath(SelectedGameInstallation.GameType.ToString()),
-                    Core.Constants.UriConstants.DefaultIconUri);
-                CoverPath = NormalizeResourcePath(
-                    _profileResourceService?.GetDefaultCoverPath(SelectedGameInstallation.GameType.ToString()),
-                    string.Empty);
+                IconPath = GetDefaultIconUri(SelectedGameInstallation.GameType);
+                CoverPath = GetDefaultCoverUri(SelectedGameInstallation.GameType);
 
                 LoadAvailableIconsAndCovers(SelectedGameInstallation.GameType.ToString());
                 GameTypeFilter = SelectedGameInstallation.GameType;
@@ -272,11 +273,9 @@ public partial class GameProfileSettingsViewModel
         Name = profile.Name;
         Description = profile.Description ?? string.Empty;
         ColorValue = ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current);
-        var defaultIconPath = _profileResourceService?.GetDefaultIconPath(profile.GameClient?.GameType.ToString() ?? ZeroHourName)
-            ?? Core.Constants.UriConstants.DefaultIconUri;
-        IconPath = NormalizeResourcePath(profile.IconPath, defaultIconPath);
-        var defaultCoverPath = _profileResourceService?.GetDefaultCoverPath(profile.GameClient?.GameType.ToString() ?? ZeroHourName) ?? string.Empty;
-        CoverPath = NormalizeResourcePath(profile.CoverPath, defaultCoverPath);
+        var profileGameType = profile.GameClient?.GameType ?? Core.Models.Enums.GameType.ZeroHour;
+        IconPath = NormalizeResourcePath(profile.IconPath, GetDefaultIconUri(profileGameType));
+        CoverPath = NormalizeResourcePath(profile.CoverPath, GetDefaultCoverUri(profileGameType));
         SelectedWorkspaceStrategy = profile.WorkspaceStrategy ?? GetDefaultWorkspaceStrategy();
         OriginalWorkspaceStrategy = profile.WorkspaceStrategy ?? GetDefaultWorkspaceStrategy();
         _originalEnabledContentIds.Clear();

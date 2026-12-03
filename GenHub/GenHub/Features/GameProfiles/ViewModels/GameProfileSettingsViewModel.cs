@@ -488,6 +488,15 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
         return string.Join("|", parts);
     }
 
+    private static ProfileResourceItem WithNormalizedPath(ProfileResourceItem item) => new()
+    {
+        Id = item.Id,
+        Path = NormalizeResourcePath(item.Path),
+        DisplayName = item.DisplayName,
+        IsBuiltIn = item.IsBuiltIn,
+        GameType = item.GameType,
+    };
+
     private static string NormalizeResourcePath(string? path, string defaultUri = "")
     {
         if (string.IsNullOrWhiteSpace(path)) return defaultUri;
@@ -1176,28 +1185,31 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
     {
         var fallbackGameType = GameTypeFilter != Core.Models.Enums.GameType.Unknown ? GameTypeFilter : Core.Models.Enums.GameType.ZeroHour;
         var fallbackColor = ProfileAccentColor.Current;
-        var fallbackIcon = fallbackGameType == Core.Models.Enums.GameType.Generals ? UriConstants.GeneralsIconUri : UriConstants.ZeroHourIconUri;
-        var fallbackCover = fallbackGameType == Core.Models.Enums.GameType.Generals
-            ? NormalizeResourcePath(_profileResourceService?.GetDefaultCoverPath("Generals"), $"{UriConstants.AvarUriScheme}GenHub{UriConstants.CoversDirectoryPath}{UriConstants.GeneralsCoverFilename}")
-            : NormalizeResourcePath(_profileResourceService?.GetDefaultCoverPath("ZeroHour"), $"{UriConstants.AvarUriScheme}GenHub{UriConstants.CoversDirectoryPath}{UriConstants.ZeroHourCoverFilename}");
+        var fallbackIcon = GetDefaultIconUri(fallbackGameType);
+        var fallbackCover = GetDefaultCoverUri(fallbackGameType);
 
         return new ProfileBranding(ProfileConstants.DefaultProfileName, fallbackColor, fallbackIcon, fallbackCover, fallbackGameType);
     }
 
     private ProfileBranding ResolveStandardGameBranding(string displayName, Core.Models.Enums.GameType gameType)
     {
-        if (gameType == Core.Models.Enums.GameType.Generals)
-        {
-            var color = ProfileAccentColor.Current;
-            var icon = NormalizeResourcePath(_profileResourceService?.GetDefaultIconPath("Generals"), UriConstants.GeneralsIconUri);
-            var cover = NormalizeResourcePath(_profileResourceService?.GetDefaultCoverPath("Generals"), $"{UriConstants.AvarUriScheme}GenHub{UriConstants.CoversDirectoryPath}{UriConstants.GeneralsCoverFilename}");
-            return new ProfileBranding(displayName, color, icon, cover, gameType);
-        }
+        return new ProfileBranding(displayName, ProfileAccentColor.Current, GetDefaultIconUri(gameType), GetDefaultCoverUri(gameType), gameType);
+    }
 
-        var zeroHourColor = ProfileAccentColor.Current;
-        var zeroHourIcon = NormalizeResourcePath(_profileResourceService?.GetDefaultIconPath("ZeroHour"), UriConstants.ZeroHourIconUri);
-        var zeroHourCover = NormalizeResourcePath(_profileResourceService?.GetDefaultCoverPath("ZeroHour"), $"{UriConstants.AvarUriScheme}GenHub{UriConstants.CoversDirectoryPath}{UriConstants.ZeroHourCoverFilename}");
-        return new ProfileBranding(displayName, zeroHourColor, zeroHourIcon, zeroHourCover, gameType);
+    private string GetDefaultIconUri(Core.Models.Enums.GameType gameType)
+    {
+        var isGenerals = gameType == Core.Models.Enums.GameType.Generals;
+        return NormalizeResourcePath(
+            _profileResourceService?.GetDefaultIconPath(isGenerals ? GeneralsName : ZeroHourName),
+            isGenerals ? UriConstants.GeneralsProfileIconUri : UriConstants.ZeroHourProfileIconUri);
+    }
+
+    private string GetDefaultCoverUri(Core.Models.Enums.GameType gameType)
+    {
+        var isGenerals = gameType == Core.Models.Enums.GameType.Generals;
+        return NormalizeResourcePath(
+            _profileResourceService?.GetDefaultCoverPath(isGenerals ? GeneralsName : ZeroHourName),
+            isGenerals ? UriConstants.GeneralsProfileCoverUri : UriConstants.ZeroHourProfileCoverUri);
     }
 
     /// <summary>Returns the enabled client and installation used for branding and persistence.</summary>
@@ -2044,8 +2056,8 @@ public partial class GameProfileSettingsViewModel : ViewModelBase,
                 return;
             }
 
-            var icons = _profileResourceService.GetIconsForGameType(gameType).ToList();
-            var covers = _profileResourceService.GetCoversForGameType(gameType).ToList();
+            var icons = _profileResourceService.GetIconsForGameType(gameType).Select(WithNormalizedPath).ToList();
+            var covers = _profileResourceService.GetCoversForGameType(gameType).Select(WithNormalizedPath).ToList();
 
             if (AvailableContent != null)
             {

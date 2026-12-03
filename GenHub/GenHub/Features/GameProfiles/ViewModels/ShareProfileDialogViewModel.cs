@@ -6,10 +6,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GenHub.Common.ViewModels;
 using GenHub.Core.Constants;
+using GenHub.Core.Helpers;
 using GenHub.Core.Interfaces.Common;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.Notifications;
 using GenHub.Core.Models.GameProfile;
+using GenHub.Features.GameProfiles.Helpers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -52,8 +54,8 @@ public partial class ShareProfileDialogViewModel(
         : $"{profile?.Version}".Trim();
 
     [ObservableProperty]
-    private string _themeColor = !string.IsNullOrEmpty(profile?.ThemeColor)
-        ? profile.ThemeColor
+    private string _themeColor = profile != null
+        ? ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current)
         : ProfileSharingConstants.DefaultShareAccentColor;
 
     [ObservableProperty]
