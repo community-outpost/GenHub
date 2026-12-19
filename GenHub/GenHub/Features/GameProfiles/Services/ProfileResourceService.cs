@@ -1,5 +1,6 @@
 using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.Common;
+using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameProfile;
 using Microsoft.Extensions.Logging;
 using System;
@@ -36,8 +37,8 @@ public class ProfileResourceService(ILogger<ProfileResourceService> logger, ILoc
 
     private const string IconsPath = UriConstants.IconsBasePath;
     private const string CoversPath = UriConstants.CoversBasePath;
-    private const string GeneralsGameType = "Generals";
-    private const string ZeroHourGameType = "ZeroHour";
+    private const string GeneralsGameType = nameof(GameType.Generals);
+    private const string ZeroHourGameType = nameof(GameType.ZeroHour);
     private const string GeneralsNameKey = "Common.Game.Generals";
     private const string ZeroHourNameKey = "Common.Game.ZeroHour";
     private const string IconFormatKey = "GameProfiles.Resources.IconFormat";

@@ -21,12 +21,12 @@ public partial class GameProfileSettingsViewModel
     /// <summary>
     /// The default game type name representing Zero Hour.
     /// </summary>
-    private const string ZeroHourName = "ZeroHour";
+    private const string ZeroHourName = nameof(Core.Models.Enums.GameType.ZeroHour);
 
     /// <summary>
     /// The game type name representing Generals.
     /// </summary>
-    private const string GeneralsName = "Generals";
+    private const string GeneralsName = nameof(Core.Models.Enums.GameType.Generals);
 
     /// <summary>
     /// Initializes the view model for creating a new profile.
