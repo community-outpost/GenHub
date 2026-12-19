@@ -870,4 +870,51 @@ public class GameProfileSettingsViewModelTests
         Assert.Equal(UriConstants.ZeroHourProfileIconUri, vm.IconPath);
         Assert.Equal(UriConstants.ZeroHourProfileCoverUri, vm.CoverPath);
     }
+
+    /// <summary>
+    /// Verifies that reopening profile creation without installations resets a retained Generals filter to match the Zero Hour artwork.
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    [Fact]
+    public async Task InitializeForNewProfileAsync_WithoutInstallationsAndRetainedGeneralsFilter_ResetsFilterToZeroHourAsync()
+    {
+        var mockContentLoader = new Mock<IProfileContentLoader>();
+        var mockConfigProvider = new Mock<IConfigurationProviderService>();
+        mockContentLoader
+            .Setup(x => x.LoadAvailableGameInstallationsAsync())
+            .ReturnsAsync([]);
+        mockContentLoader
+            .Setup(x => x.LoadAvailableContentAsync(
+                It.IsAny<ContentType>(),
+                It.IsAny<ObservableCollection<CoreContentDisplayItem>>(),
+                It.IsAny<IReadOnlyList<string>>()))
+            .ReturnsAsync([]);
+        mockConfigProvider
+            .Setup(x => x.GetDefaultWorkspaceStrategy())
+            .Returns(WorkspaceStrategy.HardLink);
+
+        var vm = new GameProfileSettingsViewModel(
+            null!,
+            new Mock<IGameSettingsService>().Object,
+            mockConfigProvider.Object,
+            mockContentLoader.Object,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            NullLogger<GameProfileSettingsViewModel>.Instance,
+            NullLogger<GameSettingsViewModel>.Instance);
+
+        await vm.InitializeForNewProfileAsync();
+        vm.GameTypeFilter = GameType.Generals;
+
+        await vm.InitializeForNewProfileAsync();
+
+        Assert.Equal(GameType.ZeroHour, vm.GameTypeFilter);
+        Assert.Equal(UriConstants.ZeroHourProfileIconUri, vm.IconPath);
+        Assert.Equal(UriConstants.ZeroHourProfileCoverUri, vm.CoverPath);
+    }
 }

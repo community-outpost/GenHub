@@ -64,6 +64,7 @@ public partial class GameProfileSettingsViewModel
             _originalUseSteamLaunch = true;
             UseSteamLaunch = true;
             SelectedContentType = ContentType.GameClient;
+            GameTypeFilter = Core.Models.Enums.GameType.ZeroHour;
 
             EnabledContent.Clear();
 
