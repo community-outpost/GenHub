@@ -71,13 +71,14 @@ public static class ProfileThemeColorResolver
     {
         if (IsBrandColor(profile.ThemeColor))
         {
+            var storedColor = profile.ThemeColor!.Trim();
             var isSuperHackersColor =
-                string.Equals(profile.ThemeColor, SuperHackersConstants.ZeroHourThemeColor, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(profile.ThemeColor, SuperHackersConstants.GeneralsThemeColor, StringComparison.OrdinalIgnoreCase);
+                string.Equals(storedColor, SuperHackersConstants.ZeroHourThemeColor, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(storedColor, SuperHackersConstants.GeneralsThemeColor, StringComparison.OrdinalIgnoreCase);
 
             return isSuperHackersColor && profile.IsCommunityOutpostProfile()
                 ? CommunityOutpostConstants.ThemeColor
-                : profile.ThemeColor!.Trim();
+                : storedColor;
         }
 
         if (profile.IsCommunityOutpostProfile())
@@ -101,17 +102,18 @@ public static class ProfileThemeColorResolver
                 : null);
     }
 
-    private static string? GetEnabledContentColor(GameProfile profile, string manifestSegment)
-    {
-        var manifestId = profile.EnabledContentIds?
-            .FirstOrDefault(id => id.Contains(manifestSegment, StringComparison.OrdinalIgnoreCase));
-        return GetManifestPublisherColor(manifestId, profile.GameClient?.GameType);
-    }
+    private static string? GetEnabledContentColor(GameProfile profile, string manifestSegment) =>
+        profile.EnabledContentIds?
+            .Where(id => id.Contains(manifestSegment, StringComparison.OrdinalIgnoreCase))
+            .Select(id => GetManifestPublisherColor(id, profile.GameClient?.GameType))
+            .FirstOrDefault(color => color != null);
 
     private static string? GetManifestPublisherColor(string? manifestId, GameType? gameType)
     {
         var segments = manifestId?.Split(ManifestConstants.ManifestIdSegmentSeparator);
-        return segments is { Length: >= 4 } ? GetPublisherColor(segments[2], gameType) : null;
+        return segments?.Length >= ManifestConstants.ManifestStructuredIdMinimumSegments
+            ? GetPublisherColor(segments[ManifestConstants.ManifestPublisherSegmentIndex], gameType)
+            : null;
     }
 
     private static string? GetPublisherColor(string? publisher, GameType? gameType) => publisher?.ToLowerInvariant() switch

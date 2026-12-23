@@ -1,5 +1,8 @@
 using GenHub.Core.Constants;
 using GenHub.Core.Helpers;
+using GenHub.Core.Models.Enums;
+using GenHub.Core.Models.GameClients;
+using GenHub.Core.Models.GameProfile;
 using Xunit;
 
 namespace GenHub.Tests.Core.Helpers;
@@ -50,6 +53,36 @@ public class ProfileThemeColorResolverTests
     {
         Assert.False(ProfileThemeColorResolver.IsBrandColor(storedColor));
         Assert.Equal(Accent, ProfileThemeColorResolver.Resolve(storedColor, Accent));
+    }
+
+    /// <summary>
+    /// Verifies a padded SuperHackers color on a Community Outpost profile resolves to the Community Outpost color.
+    /// </summary>
+    [Fact]
+    public void GetBrandColor_PaddedSuperHackersColorOnCommunityOutpostProfile_UsesCommunityOutpostColor()
+    {
+        var profile = new GameProfile
+        {
+            ThemeColor = $" {SuperHackersConstants.ZeroHourThemeColor} ",
+            GameClient = new GameClient { PublisherType = CommunityOutpostConstants.PublisherType, GameType = GameType.ZeroHour },
+        };
+
+        Assert.Equal(CommunityOutpostConstants.ThemeColor, ProfileThemeColorResolver.GetBrandColor(profile));
+    }
+
+    /// <summary>
+    /// Verifies a branded enabled patch is found after an unbranded one.
+    /// </summary>
+    [Fact]
+    public void GetBrandColor_BrandedPatchAfterUnbrandedPatch_UsesBrandedPatchColor()
+    {
+        var profile = new GameProfile
+        {
+            GameClient = new GameClient { Id = "retail-client", GameType = GameType.ZeroHour },
+            EnabledContentIds = ["1.0.someauthor.patch.fixes", "1.0.generalsonline.patch.netcode"],
+        };
+
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, ProfileThemeColorResolver.GetBrandColor(profile));
     }
 
     /// <summary>
