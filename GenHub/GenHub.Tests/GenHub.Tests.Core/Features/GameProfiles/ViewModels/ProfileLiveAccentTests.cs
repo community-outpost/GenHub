@@ -88,6 +88,66 @@ public sealed class ProfileLiveAccentTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies the card, share dialog, and import preview agree on the publisher color of a profile with a legacy custom color.
+    /// </summary>
+    /// <param name="publisherType">The publisher type of the game client.</param>
+    /// <param name="brandColor">The expected brand color.</param>
+    [Theory]
+    [InlineData(PublisherTypeConstants.GeneralsOnline, GeneralsOnlineConstants.ThemeColor)]
+    [InlineData(PublisherTypeConstants.TheSuperHackers, SuperHackersConstants.ZeroHourThemeColor)]
+    [InlineData(CommunityOutpostConstants.PublisherType, CommunityOutpostConstants.ThemeColor)]
+    public void PublisherProfile_LegacyColor_UsesSameBrandColorInAllViews(string publisherType, string brandColor)
+    {
+        var clientId = $"1.0.{publisherType}.gameclient.zh";
+        var profile = new GameProfile
+        {
+            Id = "branded",
+            Name = "Zero Hour",
+            ThemeColor = "#ABCDEF",
+            GameClient = new GameClient { Id = clientId, Name = "Client", PublisherType = publisherType, GameType = GameType.ZeroHour },
+        };
+        var package = new SharedGameProfilePackage
+        {
+            SchemaVersion = 1,
+            Profile = new SharedProfileMetadata { Name = profile.Name, ThemeColor = profile.ThemeColor, GameClientManifestId = clientId },
+            RequiredManifests = [],
+        };
+        var inspection = new SharedProfileInspectionResult
+        {
+            ProfileMetadata = package.Profile,
+            Manifests = [],
+            HasValidGameInstallation = false,
+            MatchedGameInstallationId = null,
+            CompatibleInstallations = [],
+            TotalDownloadBytesRequired = 0,
+            CachedManifestCount = 0,
+            MissingManifestCount = 0,
+            HasNameConflict = false,
+            SuggestedProfileName = profile.Name,
+            SecurityWarnings = [],
+            Package = package,
+        };
+        var sharingService = new Mock<IProfileSharingService>().Object;
+
+        var card = new GameProfileItemViewModel(profile.Id, profile, string.Empty, string.Empty);
+        var share = new ShareProfileDialogViewModel(
+            profile.Id,
+            profile,
+            "genhub://profile/import?data=TEST_DATA",
+            sharingService,
+            NullLogger<ShareProfileDialogViewModel>.Instance);
+        var import = new ImportProfileInspectionViewModel(
+            inspection,
+            sharingService,
+            null,
+            NullLogger<ImportProfileInspectionViewModel>.Instance);
+
+        Assert.Equal(brandColor, card.ColorValue);
+        Assert.Equal(brandColor, share.ThemeColor);
+        Assert.Equal(brandColor, import.ThemeColor);
+    }
+
+    /// <summary>
     /// Verifies a new profile and the Generals and Zero Hour branding switches use the live accent.
     /// </summary>
     /// <returns>A task representing the asynchronous test.</returns>

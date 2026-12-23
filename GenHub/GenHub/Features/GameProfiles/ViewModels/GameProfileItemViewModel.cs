@@ -599,7 +599,7 @@ public partial class GameProfileItemViewModel : ViewModelBase
 
         ResolveCompatibilityBadge(profile);
 
-        _colorValue = ResolveInitialColorValue(profile, _colorValue);
+        _colorValue = ResolveInitialColorValue(profile);
 
         // Set user-friendly source type name (use the game type as the source)
         _sourceTypeName = GetFriendlyGameTypeName(profile.GameClient?.GameType);
@@ -702,8 +702,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
         // Re-extract version, branding and publisher info from updated profile
         if (updatedProfile is GameProfile gameProfile)
         {
-            ColorValue = null;
-
             if (!string.IsNullOrEmpty(gameProfile.IconPath))
             {
                 IconPath = gameProfile.IconPath;
@@ -717,7 +715,7 @@ public partial class GameProfileItemViewModel : ViewModelBase
 
             ResolveProfileVersionAndPublisher(gameProfile);
 
-            ColorValue = ResolveInitialColorValue(gameProfile, ColorValue);
+            ColorValue = ResolveInitialColorValue(gameProfile);
 
             UpdateDescription(gameProfile);
             RefreshSteamLaunchState(gameProfile);
@@ -1047,7 +1045,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
 
         if (publisherSegment == PublisherTypeConstants.TheSuperHackers)
         {
-            ColorValue = SuperHackersConstants.ZeroHourThemeColor;
             if (!hasCustomCover)
             {
                 CoverImagePath = SuperHackersConstants.ZeroHourCoverSource;
@@ -1055,7 +1052,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
         }
         else if (publisherSegment == PublisherTypeConstants.GeneralsOnline)
         {
-            ColorValue = GeneralsOnlineConstants.ThemeColor;
             if (!hasCustomCover)
             {
                 CoverImagePath = GeneralsOnlineConstants.CoverSource;
@@ -1063,7 +1059,6 @@ public partial class GameProfileItemViewModel : ViewModelBase
         }
         else if (publisherSegment == CommunityOutpostConstants.PublisherType)
         {
-            ColorValue = CommunityOutpostConstants.ThemeColor;
             if (!hasCustomCover)
             {
                 CoverImagePath = CommunityOutpostConstants.CoverSource;
@@ -1358,28 +1353,11 @@ public partial class GameProfileItemViewModel : ViewModelBase
         NotifyLibraryPropertiesChanged();
     }
 
-    private string ResolveInitialColorValue(IGameProfile profile, string? currentColorValue)
+    private string ResolveInitialColorValue(IGameProfile profile)
     {
-        _usesAccentColor = false;
-        if (profile is GameProfile gp && ProfileThemeColorResolver.IsBrandColor(gp.ThemeColor))
-        {
-            if (gp.IsCommunityOutpostProfile() &&
-                (string.Equals(gp.ThemeColor, SuperHackersConstants.ZeroHourThemeColor, StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(gp.ThemeColor, SuperHackersConstants.GeneralsThemeColor, StringComparison.OrdinalIgnoreCase)))
-            {
-                return CommunityOutpostConstants.ThemeColor;
-            }
-
-            return gp.ThemeColor!;
-        }
-
-        if (ProfileThemeColorResolver.IsBrandColor(currentColorValue))
-        {
-            return currentColorValue!;
-        }
-
-        _usesAccentColor = true;
-        return ProfileAccentColor.Current;
+        var brandColor = profile is GameProfile gameProfile ? ProfileThemeColorResolver.GetBrandColor(gameProfile) : null;
+        _usesAccentColor = brandColor == null;
+        return brandColor ?? ProfileAccentColor.Current;
     }
 
     private void OnThemeChanged(ThemeChangedMessage message)

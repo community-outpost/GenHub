@@ -1,4 +1,6 @@
 using GenHub.Core.Constants;
+using GenHub.Core.Extensions;
+using GenHub.Core.Models.GameProfile;
 using GenHub.Core.Models.Theming;
 
 namespace GenHub.Core.Helpers;
@@ -50,4 +52,69 @@ public static class ProfileThemeColorResolver
     /// <returns>The brand color when the stored color is one, otherwise the accent color.</returns>
     public static string Resolve(string? storedColor, string accentHex) =>
         IsBrandColor(storedColor) ? storedColor!.Trim() : accentHex;
+
+    /// <summary>
+    /// Resolves the color a profile renders with, using its publisher when the stored color is not a brand color.
+    /// </summary>
+    /// <param name="profile">The profile.</param>
+    /// <param name="accentHex">The current application accent color.</param>
+    /// <returns>The brand color of the profile's publisher, otherwise the accent color.</returns>
+    public static string Resolve(GameProfile profile, string accentHex) => GetBrandColor(profile) ?? accentHex;
+
+    /// <summary>
+    /// Gets the publisher brand color of a profile.
+    /// </summary>
+    /// <param name="profile">The profile.</param>
+    /// <returns>The brand color, or <see langword="null"/> when the profile follows the accent color.</returns>
+    public static string? GetBrandColor(GameProfile profile)
+    {
+        if (IsBrandColor(profile.ThemeColor))
+        {
+            var isSuperHackersColor =
+                string.Equals(profile.ThemeColor, SuperHackersConstants.ZeroHourThemeColor, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(profile.ThemeColor, SuperHackersConstants.GeneralsThemeColor, StringComparison.OrdinalIgnoreCase);
+
+            return isSuperHackersColor && profile.IsCommunityOutpostProfile()
+                ? CommunityOutpostConstants.ThemeColor
+                : profile.ThemeColor!.Trim();
+        }
+
+        if (profile.IsCommunityOutpostProfile())
+        {
+            return CommunityOutpostConstants.ThemeColor;
+        }
+
+        var client = profile.GameClient;
+        var clientColor = GetPublisherColor(client?.PublisherType) ?? GetManifestPublisherColor(client?.Id);
+        if (client?.IsPublisherClient == true)
+        {
+            return clientColor;
+        }
+
+        return GetEnabledContentColor(profile, ManifestConstants.PatchManifestSegment)
+            ?? GetEnabledContentColor(profile, ManifestConstants.GameClientManifestSegment)
+            ?? clientColor
+            ?? (string.IsNullOrEmpty(client?.PublisherType) &&
+                client?.Name?.Contains(GeneralsOnlineConstants.ClientName, StringComparison.OrdinalIgnoreCase) == true
+                ? GeneralsOnlineConstants.ThemeColor
+                : null);
+    }
+
+    private static string? GetEnabledContentColor(GameProfile profile, string manifestSegment) =>
+        GetManifestPublisherColor(profile.EnabledContentIds?
+            .FirstOrDefault(id => id.Contains(manifestSegment, StringComparison.OrdinalIgnoreCase)));
+
+    private static string? GetManifestPublisherColor(string? manifestId)
+    {
+        var segments = manifestId?.Split(ManifestConstants.ManifestIdSegmentSeparator);
+        return segments is { Length: >= 4 } ? GetPublisherColor(segments[2]) : null;
+    }
+
+    private static string? GetPublisherColor(string? publisher) => publisher?.ToLowerInvariant() switch
+    {
+        PublisherTypeConstants.TheSuperHackers => SuperHackersConstants.ZeroHourThemeColor,
+        PublisherTypeConstants.GeneralsOnline => GeneralsOnlineConstants.ThemeColor,
+        CommunityOutpostConstants.PublisherType => CommunityOutpostConstants.ThemeColor,
+        _ => null,
+    };
 }

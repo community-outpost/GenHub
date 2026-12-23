@@ -8,6 +8,7 @@ using GenHub.Core.Interfaces.Common;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.Notifications;
 using GenHub.Core.Models.Content;
+using GenHub.Core.Models.GameClients;
 using GenHub.Core.Models.GameProfile;
 using GenHub.Features.GameProfiles.Helpers;
 using GenHub.Features.GameProfiles.Services;
@@ -56,7 +57,7 @@ public sealed partial class ImportProfileInspectionViewModel(
 
     [ObservableProperty]
     private string _themeColor = inspectionResult != null
-        ? ProfileThemeColorResolver.Resolve(inspectionResult.ProfileMetadata.ThemeColor, ProfileAccentColor.Current)
+        ? ProfileThemeColorResolver.Resolve(CreatePreviewProfile(inspectionResult), ProfileAccentColor.Current)
         : ProfileSharingConstants.DefaultShareAccentColor;
 
     [ObservableProperty]
@@ -238,6 +239,28 @@ public sealed partial class ImportProfileInspectionViewModel(
         }
 
         return trimmed;
+    }
+
+    private static GameProfile CreatePreviewProfile(SharedProfileInspectionResult result)
+    {
+        var metadata = result.ProfileMetadata;
+        var clientManifest = result.Manifests.FirstOrDefault(m =>
+            string.Equals(m.ManifestId, metadata.GameClientManifestId, StringComparison.OrdinalIgnoreCase));
+
+        return new GameProfile
+        {
+            Name = metadata.Name,
+            ThemeColor = metadata.ThemeColor,
+            GameClient = string.IsNullOrEmpty(metadata.GameClientManifestId)
+                ? null
+                : new GameClient
+                {
+                    Id = metadata.GameClientManifestId,
+                    Name = clientManifest?.DisplayName ?? string.Empty,
+                    PublisherType = clientManifest?.PublisherType,
+                },
+            EnabledContentIds = [.. result.Manifests.Select(m => m.ManifestId)],
+        };
     }
 
     private static int CalculateTotalExecutables(SharedProfileInspectionResult result) =>

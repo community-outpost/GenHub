@@ -55,7 +55,7 @@ public partial class ShareProfileDialogViewModel(
 
     [ObservableProperty]
     private string _themeColor = profile != null
-        ? ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current)
+        ? ProfileThemeColorResolver.Resolve(profile, ProfileAccentColor.Current)
         : ProfileSharingConstants.DefaultShareAccentColor;
 
     [ObservableProperty]
