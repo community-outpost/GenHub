@@ -54,6 +54,32 @@ public class SurfaceStyleTests
         }
     }
 
+    /// <summary>The profile icon is clipped inside the colored ring so a square image cannot paint over the ring.</summary>
+    [AvaloniaFact]
+    public void ProfileIcon_ClipsInsideColoredRing()
+    {
+        var viewModel = DemoViewModelFactory.CreateDemoProfileSettingsViewModel_ProfileTab();
+        var sidebar = new GameProfileSettingsSidebarView { DataContext = viewModel };
+        var window = new Window { Width = 300, Height = 600, Content = sidebar };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var ring = sidebar.FindControl<Border>("ProfileIconRing")!;
+            var image = ring.GetVisualDescendants().OfType<Image>().Single();
+            var clip = image.GetVisualAncestors().OfType<Border>().First(border => border.ClipToBounds);
+
+            Assert.NotSame(ring, clip);
+            Assert.False(ring.ClipToBounds);
+            Assert.Equal(ring.Bounds.Width - ring.BorderThickness.Left - ring.BorderThickness.Right, clip.Bounds.Width);
+            Assert.Equal(clip.Bounds.Width / 2, clip.CornerRadius.TopLeft);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     /// <summary>At the window's minimum width each General row, including the expanded Advanced rows, keeps a readable label beside its control.</summary>
     [AvaloniaFact]
     public void GeneralPage_AtMinimumWindowWidth_KeepsLabelsBesideControls()

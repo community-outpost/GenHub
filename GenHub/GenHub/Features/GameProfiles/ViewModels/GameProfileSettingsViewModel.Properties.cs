@@ -25,7 +25,6 @@ public partial class GameProfileSettingsViewModel
     private string _colorValue = "#5E35B1";
 
     private bool _isNameCustomized;
-    private bool _isColorCustomized;
     private bool _isIconCustomized;
     private bool _isCoverCustomized;
     private bool _isApplyingBranding; // skipcq: CS-R1137
@@ -43,19 +42,6 @@ public partial class GameProfileSettingsViewModel
         _isNameCustomized = !(string.IsNullOrWhiteSpace(value) ||
             string.Equals(value, ProfileConstants.DefaultProfileName, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(value, defaultBranding.Name, StringComparison.OrdinalIgnoreCase));
-    }
-
-    partial void OnColorValueChanged(string value)
-    {
-        if (IsInitializing || _isApplyingBranding)
-        {
-            return;
-        }
-
-        var defaultBranding = ResolveDefaultBranding();
-        _isColorCustomized = !(string.IsNullOrWhiteSpace(value) ||
-            string.Equals(value, ProfileSharingConstants.DefaultThemeColor, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(value, defaultBranding.Color, StringComparison.OrdinalIgnoreCase));
     }
 
     partial void OnIconPathChanged(string value)

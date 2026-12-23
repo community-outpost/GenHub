@@ -8,7 +8,9 @@ using GenHub.Core.Interfaces.Common;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Interfaces.Notifications;
 using GenHub.Core.Models.Content;
+using GenHub.Core.Models.GameClients;
 using GenHub.Core.Models.GameProfile;
+using GenHub.Features.GameProfiles.Helpers;
 using GenHub.Features.GameProfiles.Services;
 using Microsoft.Extensions.Logging;
 using System;
@@ -54,8 +56,8 @@ public sealed partial class ImportProfileInspectionViewModel(
     private string _publisher = ProfileSharingConstants.DefaultCommunityPublisherName;
 
     [ObservableProperty]
-    private string _themeColor = !string.IsNullOrEmpty(inspectionResult?.ProfileMetadata.ThemeColor)
-        ? inspectionResult.ProfileMetadata.ThemeColor
+    private string _themeColor = inspectionResult != null
+        ? ProfileThemeColorResolver.Resolve(CreatePreviewProfile(inspectionResult), ProfileAccentColor.Current)
         : ProfileSharingConstants.DefaultShareAccentColor;
 
     [ObservableProperty]
@@ -237,6 +239,29 @@ public sealed partial class ImportProfileInspectionViewModel(
         }
 
         return trimmed;
+    }
+
+    private static GameProfile CreatePreviewProfile(SharedProfileInspectionResult result)
+    {
+        var metadata = result.ProfileMetadata;
+        var clientManifest = result.Manifests.FirstOrDefault(m =>
+            string.Equals(m.ManifestId, metadata.GameClientManifestId, StringComparison.OrdinalIgnoreCase));
+
+        return new GameProfile
+        {
+            Name = metadata.Name,
+            ThemeColor = metadata.ThemeColor,
+            GameClient = string.IsNullOrEmpty(metadata.GameClientManifestId)
+                ? null
+                : new GameClient
+                {
+                    Id = metadata.GameClientManifestId,
+                    Name = clientManifest?.DisplayName ?? string.Empty,
+                    PublisherType = clientManifest?.PublisherType,
+                    GameType = metadata.GameType,
+                },
+            EnabledContentIds = [.. result.Manifests.Select(m => m.ManifestId)],
+        };
     }
 
     private static int CalculateTotalExecutables(SharedProfileInspectionResult result) =>

@@ -3271,9 +3271,6 @@ Applied: {2} / {3} applicable fixes.</value>
   <data name="GameProfiles.Window.HotswapMode" xml:space="preserve">
     <value>HOTSWAP MODE</value>
   </data>
-  <data name="GameProfiles.Window.RandomizeColor" xml:space="preserve">
-    <value>Randomize Color</value>
-  </data>
   <data name="GameProfiles.Window.ToggleFullscreen" xml:space="preserve">
     <value>Toggle Fullscreen</value>
   </data>
@@ -3387,12 +3384,6 @@ Applied: {2} / {3} applicable fixes.</value>
   </data>
   <data name="GameProfiles.General.SteamLaunchDescription" xml:space="preserve">
     <value>Starts the game through Steam so it tracks play time and shows the overlay.</value>
-  </data>
-  <data name="GameProfiles.General.ThemeCustomization" xml:space="preserve">
-    <value>Theme Customization</value>
-  </data>
-  <data name="GameProfiles.General.PrimaryColor" xml:space="preserve">
-    <value>Interface Primary Color</value>
   </data>
   <data name="GameProfiles.Navigation.General" xml:space="preserve">
     <value>General</value>
@@ -3714,96 +3705,6 @@ Applied: {2} / {3} applicable fixes.</value>
   </data>
   <data name="GameSettings.Go.GameSpyIpWatermark" xml:space="preserve">
     <value>Enter custom IP/Domain for GameSpy...</value>
-  </data>
-  <data name="Theme.Color.Red" xml:space="preserve">
-    <value>Red</value>
-  </data>
-  <data name="Theme.Color.Pink" xml:space="preserve">
-    <value>Pink</value>
-  </data>
-  <data name="Theme.Color.DeepPink" xml:space="preserve">
-    <value>Deep Pink</value>
-  </data>
-  <data name="Theme.Color.Purple" xml:space="preserve">
-    <value>Purple</value>
-  </data>
-  <data name="Theme.Color.DeepPurple" xml:space="preserve">
-    <value>Deep Purple</value>
-  </data>
-  <data name="Theme.Color.Indigo" xml:space="preserve">
-    <value>Indigo</value>
-  </data>
-  <data name="Theme.Color.DeepIndigo" xml:space="preserve">
-    <value>Deep Indigo</value>
-  </data>
-  <data name="Theme.Color.Blue" xml:space="preserve">
-    <value>Blue</value>
-  </data>
-  <data name="Theme.Color.DarkBlue" xml:space="preserve">
-    <value>Dark Blue</value>
-  </data>
-  <data name="Theme.Color.LightBlue" xml:space="preserve">
-    <value>Light Blue</value>
-  </data>
-  <data name="Theme.Color.CyanBlue" xml:space="preserve">
-    <value>Cyan Blue</value>
-  </data>
-  <data name="Theme.Color.MediumBlue" xml:space="preserve">
-    <value>Medium Blue</value>
-  </data>
-  <data name="Theme.Color.Cyan" xml:space="preserve">
-    <value>Cyan</value>
-  </data>
-  <data name="Theme.Color.DarkCyan" xml:space="preserve">
-    <value>Dark Cyan</value>
-  </data>
-  <data name="Theme.Color.Teal" xml:space="preserve">
-    <value>Teal</value>
-  </data>
-  <data name="Theme.Color.DarkTeal" xml:space="preserve">
-    <value>Dark Teal</value>
-  </data>
-  <data name="Theme.Color.Green" xml:space="preserve">
-    <value>Green</value>
-  </data>
-  <data name="Theme.Color.DarkGreen" xml:space="preserve">
-    <value>Dark Green</value>
-  </data>
-  <data name="Theme.Color.LightGreen" xml:space="preserve">
-    <value>Light Green</value>
-  </data>
-  <data name="Theme.Color.OliveGreen" xml:space="preserve">
-    <value>Olive Green</value>
-  </data>
-  <data name="Theme.Color.Lime" xml:space="preserve">
-    <value>Lime</value>
-  </data>
-  <data name="Theme.Color.Yellow" xml:space="preserve">
-    <value>Yellow</value>
-  </data>
-  <data name="Theme.Color.Amber" xml:space="preserve">
-    <value>Amber</value>
-  </data>
-  <data name="Theme.Color.Orange" xml:space="preserve">
-    <value>Orange</value>
-  </data>
-  <data name="Theme.Color.DarkOrange" xml:space="preserve">
-    <value>Dark Orange</value>
-  </data>
-  <data name="Theme.Color.DeepOrange" xml:space="preserve">
-    <value>Deep Orange</value>
-  </data>
-  <data name="Theme.Color.DarkOrangeRed" xml:space="preserve">
-    <value>Dark Orange Red</value>
-  </data>
-  <data name="Theme.Color.Brown" xml:space="preserve">
-    <value>Brown</value>
-  </data>
-  <data name="Theme.Color.BlueGrey" xml:space="preserve">
-    <value>Blue Grey</value>
-  </data>
-  <data name="Theme.Color.DarkGrey" xml:space="preserve">
-    <value>Dark Grey</value>
   </data>
   <data name="Tools.Dialog.PluginFileType" xml:space="preserve">
     <value>Tool Plugin Assembly</value>
@@ -4579,9 +4480,6 @@ This will modify game files and configuration settings at:
   <data name="Profiles.Settings.PublisherLocalHint" xml:space="preserve">
     <value>Publisher will be set to 'GenHub (Local)' for local content</value>
   </data>
-  <data name="Profiles.Settings.RandomizeColorTooltip" xml:space="preserve">
-    <value>Randomize color</value>
-  </data>
   <data name="Profiles.Settings.SaveTooltip" xml:space="preserve">
     <value>Save profile changes (Ctrl+S)</value>
   </data>
@@ -4602,9 +4500,6 @@ This will modify game files and configuration settings at:
   </data>
   <data name="Profiles.Settings.TargetGameHint" xml:space="preserve">
     <value>Specify which game version this executable belongs to</value>
-  </data>
-  <data name="Profiles.Settings.ThemeColor" xml:space="preserve">
-    <value>Theme Color</value>
   </data>
   <data name="Profiles.Settings.WorkspaceStrategy" xml:space="preserve">
     <value>Workspace Strategy</value>
@@ -6021,17 +5916,17 @@ The General page holds the fields that identify one profile on the Game Profiles
 The Game page selects which detected game the profile launches (Steam, EA App, or disc) and which game client it uses. A profile uses one installation and one client. If picking an installation of the other game would remove content made for the current game, GenHub asks first, then removes that content.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.Title" xml:space="preserve">
-    <value>Icons, Covers &amp; Theme Color</value>
+    <value>Icons &amp; Covers</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.Content" xml:space="preserve">
     <value>Visual identity for the profile card.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-appearance.DetailedContent" xml:space="preserve">
     <value>**Icons and Covers:**
-Pick an icon and cover from the built-in galleries, or use Browse to point at your own image files. The icon represents the profile in lists and shortcuts; the cover fills the profile card header.
+Pick the Generals or Zero Hour icon and cover, or use Browse to point at your own image files. The icon represents the profile in lists and shortcuts; the cover fills the profile card header.
 
-**Theme Color:**
-The swatch grid sets the profile accent color, applied to the editor header and the profile card. The dice button next to Save picks a random color.</value>
+**Color:**
+Profiles use the accent color chosen in Settings. Generals Online, The Super Hackers, and Community Outpost profiles keep their own brand color.</value>
   </data>
   <data name="Info.Card.game-profile-settings.profile-launch.Title" xml:space="preserve">
     <value>Workspace Strategy &amp; Launch Arguments</value>
@@ -9806,17 +9701,8 @@ Do you want to download and inspect this profile package?</value>
   <data name="GameProfiles.Resources.IconFormat" xml:space="preserve">
     <value>{0} Icon</value>
   </data>
-  <data name="GameProfiles.Resources.LogoFormat" xml:space="preserve">
-    <value>{0} Logo</value>
-  </data>
   <data name="GameProfiles.Resources.CoverFormat" xml:space="preserve">
     <value>{0} Cover</value>
-  </data>
-  <data name="GameProfiles.Resources.CoverAltFormat" xml:space="preserve">
-    <value>{0} Cover (Alt)</value>
-  </data>
-  <data name="GameProfiles.Resources.DefaultBackground" xml:space="preserve">
-    <value>Default Background</value>
   </data>
   <data name="GameProfiles.Launcher.Notify.SelectProfileFileFailedFormat" xml:space="preserve">
     <value>Failed to select profile file: {0}</value>

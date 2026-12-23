@@ -1,3 +1,4 @@
+using GenHub.Core.Constants;
 using GenHub.Core.Interfaces.GameProfiles;
 using GenHub.Core.Models.GameClients;
 using GenHub.Core.Models.GameProfile;
@@ -49,7 +50,25 @@ public class ShareProfileDialogViewModelTests
         // Assert
         Assert.Equal("ZH Ranked", vm.ProfileName);
         Assert.Equal("genhub://profile/import?data=TEST_DATA", vm.ShareUri);
-        Assert.Equal("#4CAF50", vm.ThemeColor);
+        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ThemeColor);
+    }
+
+    /// <summary>
+    /// Verifies a branded profile keeps its brand color in the share header.
+    /// </summary>
+    [Fact]
+    public void Constructor_BrandedProfile_KeepsBrandColor()
+    {
+        var profile = new GameProfile { Id = "prof-go", Name = "GO", ThemeColor = GeneralsOnlineConstants.ThemeColor };
+
+        var vm = new ShareProfileDialogViewModel(
+            "prof-go",
+            profile,
+            "genhub://profile/import?data=TEST_DATA",
+            _sharingServiceMock.Object,
+            NullLogger<ShareProfileDialogViewModel>.Instance);
+
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, vm.ThemeColor);
     }
 
     /// <summary>

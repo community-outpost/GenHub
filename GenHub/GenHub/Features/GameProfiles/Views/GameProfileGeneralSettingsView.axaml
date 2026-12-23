@@ -31,14 +31,6 @@
         <Style Selector="Border.settings-card:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         </Style>
-        <Style Selector="Button.color-btn">
-            <Setter Property="Width" Value="{DynamicResource ColorSwatchSize}" />
-            <Setter Property="Height" Value="{DynamicResource ColorSwatchSize}" />
-            <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
         <Style Selector="TextBlock.row-label">
             <Setter Property="FontSize" Value="15" />
             <Setter Property="TextWrapping" Value="Wrap" />
@@ -248,46 +240,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
-                </Border>
-
-                <Border Classes="settings-card">
-                    <StackPanel Spacing="12">
-                        <TextBlock Classes="row-label" Text="{localization:Localize GameProfiles.General.PrimaryColor}" />
-                        <WrapPanel HorizontalAlignment="Left">
-                            <Button Classes="color-btn" Background="#D32F2F" Command="{Binding SelectThemeColorCommand}" CommandParameter="#D32F2F" ToolTip.Tip="{localization:Localize Theme.Color.Red}" AutomationProperties.Name="{localization:Localize Theme.Color.Red}"/>
-                            <Button Classes="color-btn" Background="#E91E63" Command="{Binding SelectThemeColorCommand}" CommandParameter="#E91E63" ToolTip.Tip="{localization:Localize Theme.Color.Pink}" AutomationProperties.Name="{localization:Localize Theme.Color.Pink}"/>
-                            <Button Classes="color-btn" Background="#C2185B" Command="{Binding SelectThemeColorCommand}" CommandParameter="#C2185B" ToolTip.Tip="{localization:Localize Theme.Color.DeepPink}" AutomationProperties.Name="{localization:Localize Theme.Color.DeepPink}"/>
-                            <Button Classes="color-btn" Background="#9C27B0" Command="{Binding SelectThemeColorCommand}" CommandParameter="#9C27B0" ToolTip.Tip="{localization:Localize Theme.Color.Purple}" AutomationProperties.Name="{localization:Localize Theme.Color.Purple}"/>
-                            <Button Classes="color-btn" Background="#5E35B1" Command="{Binding SelectThemeColorCommand}" CommandParameter="#5E35B1" ToolTip.Tip="{localization:Localize Theme.Color.DeepPurple}" AutomationProperties.Name="{localization:Localize Theme.Color.DeepPurple}"/>
-                            <Button Classes="color-btn" Background="#673AB7" Command="{Binding SelectThemeColorCommand}" CommandParameter="#673AB7" ToolTip.Tip="{localization:Localize Theme.Color.Indigo}" AutomationProperties.Name="{localization:Localize Theme.Color.Indigo}"/>
-                            <Button Classes="color-btn" Background="#512DA8" Command="{Binding SelectThemeColorCommand}" CommandParameter="#512DA8" ToolTip.Tip="{localization:Localize Theme.Color.DeepIndigo}" AutomationProperties.Name="{localization:Localize Theme.Color.DeepIndigo}"/>
-                            <Button Classes="color-btn" Background="#3F51B5" Command="{Binding SelectThemeColorCommand}" CommandParameter="#3F51B5" ToolTip.Tip="{localization:Localize Theme.Color.Blue}" AutomationProperties.Name="{localization:Localize Theme.Color.Blue}"/>
-                            <Button Classes="color-btn" Background="#303F9F" Command="{Binding SelectThemeColorCommand}" CommandParameter="#303F9F" ToolTip.Tip="{localization:Localize Theme.Color.DarkBlue}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkBlue}"/>
-                            <Button Classes="color-btn" Background="#2196F3" Command="{Binding SelectThemeColorCommand}" CommandParameter="#2196F3" ToolTip.Tip="{localization:Localize Theme.Color.LightBlue}" AutomationProperties.Name="{localization:Localize Theme.Color.LightBlue}"/>
-                            <Button Classes="color-btn" Background="#1976D2" Command="{Binding SelectThemeColorCommand}" CommandParameter="#1976D2" ToolTip.Tip="{localization:Localize Theme.Color.MediumBlue}" AutomationProperties.Name="{localization:Localize Theme.Color.MediumBlue}"/>
-                            <Button Classes="color-btn" Background="#0288D1" Command="{Binding SelectThemeColorCommand}" CommandParameter="#0288D1" ToolTip.Tip="{localization:Localize Theme.Color.CyanBlue}" AutomationProperties.Name="{localization:Localize Theme.Color.CyanBlue}"/>
-                            <Button Classes="color-btn" Background="#00BCD4" Command="{Binding SelectThemeColorCommand}" CommandParameter="#00BCD4" ToolTip.Tip="{localization:Localize Theme.Color.Cyan}" AutomationProperties.Name="{localization:Localize Theme.Color.Cyan}"/>
-                            <Button Classes="color-btn" Background="#0097A7" Command="{Binding SelectThemeColorCommand}" CommandParameter="#0097A7" ToolTip.Tip="{localization:Localize Theme.Color.DarkCyan}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkCyan}"/>
-                            <Button Classes="color-btn" Background="#009688" Command="{Binding SelectThemeColorCommand}" CommandParameter="#009688" ToolTip.Tip="{localization:Localize Theme.Color.Teal}" AutomationProperties.Name="{localization:Localize Theme.Color.Teal}"/>
-                            <Button Classes="color-btn" Background="#00796B" Command="{Binding SelectThemeColorCommand}" CommandParameter="#00796B" ToolTip.Tip="{localization:Localize Theme.Color.DarkTeal}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkTeal}"/>
-                            <Button Classes="color-btn" Background="#4CAF50" Command="{Binding SelectThemeColorCommand}" CommandParameter="#4CAF50" ToolTip.Tip="{localization:Localize Theme.Color.Green}" AutomationProperties.Name="{localization:Localize Theme.Color.Green}"/>
-                            <Button Classes="color-btn" Background="#388E3C" Command="{Binding SelectThemeColorCommand}" CommandParameter="#388E3C" ToolTip.Tip="{localization:Localize Theme.Color.DarkGreen}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkGreen}"/>
-                            <Button Classes="color-btn" Background="#8BC34A" Command="{Binding SelectThemeColorCommand}" CommandParameter="#8BC34A" ToolTip.Tip="{localization:Localize Theme.Color.LightGreen}" AutomationProperties.Name="{localization:Localize Theme.Color.LightGreen}"/>
-                            <Button Classes="color-btn" Background="#689F38" Command="{Binding SelectThemeColorCommand}" CommandParameter="#689F38" ToolTip.Tip="{localization:Localize Theme.Color.OliveGreen}" AutomationProperties.Name="{localization:Localize Theme.Color.OliveGreen}"/>
-                            <Button Classes="color-btn" Background="#CDDC39" Command="{Binding SelectThemeColorCommand}" CommandParameter="#CDDC39" ToolTip.Tip="{localization:Localize Theme.Color.Lime}" AutomationProperties.Name="{localization:Localize Theme.Color.Lime}"/>
-                            <Button Classes="color-btn" Background="#FFEB3B" Command="{Binding SelectThemeColorCommand}" CommandParameter="#FFEB3B" ToolTip.Tip="{localization:Localize Theme.Color.Yellow}" AutomationProperties.Name="{localization:Localize Theme.Color.Yellow}"/>
-                            <Button Classes="color-btn" Background="#FFC107" Command="{Binding SelectThemeColorCommand}" CommandParameter="#FFC107" ToolTip.Tip="{localization:Localize Theme.Color.Amber}" AutomationProperties.Name="{localization:Localize Theme.Color.Amber}"/>
-                            <Button Classes="color-btn" Background="#FF9800" Command="{Binding SelectThemeColorCommand}" CommandParameter="#FF9800" ToolTip.Tip="{localization:Localize Theme.Color.Orange}" AutomationProperties.Name="{localization:Localize Theme.Color.Orange}"/>
-                            <Button Classes="color-btn" Background="#FFA000" Command="{Binding SelectThemeColorCommand}" CommandParameter="#FFA000" ToolTip.Tip="{localization:Localize Theme.Color.DarkOrange}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkOrange}"/>
-                            <Button Classes="color-btn" Background="#FF5722" Command="{Binding SelectThemeColorCommand}" CommandParameter="#FF5722" ToolTip.Tip="{localization:Localize Theme.Color.DeepOrange}" AutomationProperties.Name="{localization:Localize Theme.Color.DeepOrange}"/>
-                            <Button Classes="color-btn" Background="#E64A19" Command="{Binding SelectThemeColorCommand}" CommandParameter="#E64A19" ToolTip.Tip="{localization:Localize Theme.Color.DarkOrangeRed}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkOrangeRed}"/>
-                            <Button Classes="color-btn" Background="#795548" Command="{Binding SelectThemeColorCommand}" CommandParameter="#795548" ToolTip.Tip="{localization:Localize Theme.Color.Brown}" AutomationProperties.Name="{localization:Localize Theme.Color.Brown}"/>
-                            <Button Classes="color-btn" Background="#BD5A0F" Command="{Binding SelectThemeColorCommand}" CommandParameter="#BD5A0F" ToolTip.Tip="{localization:Localize Common.Game.Generals}" AutomationProperties.Name="{localization:Localize Common.Game.Generals}"/>
-                            <Button Classes="color-btn" Background="#2D4963" Command="{Binding SelectThemeColorCommand}" CommandParameter="#2D4963" ToolTip.Tip="{localization:Localize Common.Game.ZeroHour}" AutomationProperties.Name="{localization:Localize Common.Game.ZeroHour}"/>
-                            <Button Classes="color-btn" Background="#607D8B" Command="{Binding SelectThemeColorCommand}" CommandParameter="#607D8B" ToolTip.Tip="{localization:Localize Theme.Color.BlueGrey}" AutomationProperties.Name="{localization:Localize Theme.Color.BlueGrey}"/>
-                            <Button Classes="color-btn" Background="#455A64" Command="{Binding SelectThemeColorCommand}" CommandParameter="#455A64" ToolTip.Tip="{localization:Localize Theme.Color.DarkGrey}" AutomationProperties.Name="{localization:Localize Theme.Color.DarkGrey}"/>
-                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
