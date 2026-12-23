@@ -91,12 +91,15 @@ public sealed class ProfileLiveAccentTests : IDisposable
     /// Verifies the card, share dialog, and import preview agree on the publisher color of a profile with a legacy custom color.
     /// </summary>
     /// <param name="publisherType">The publisher type of the game client.</param>
+    /// <param name="gameType">The game the client runs.</param>
     /// <param name="brandColor">The expected brand color.</param>
     [Theory]
-    [InlineData(PublisherTypeConstants.GeneralsOnline, GeneralsOnlineConstants.ThemeColor)]
-    [InlineData(PublisherTypeConstants.TheSuperHackers, SuperHackersConstants.ZeroHourThemeColor)]
-    [InlineData(CommunityOutpostConstants.PublisherType, CommunityOutpostConstants.ThemeColor)]
-    public void PublisherProfile_LegacyColor_UsesSameBrandColorInAllViews(string publisherType, string brandColor)
+    [InlineData(PublisherTypeConstants.GeneralsOnline, GameType.ZeroHour, GeneralsOnlineConstants.ThemeColor)]
+    [InlineData(PublisherTypeConstants.TheSuperHackers, GameType.ZeroHour, SuperHackersConstants.ZeroHourThemeColor)]
+    [InlineData(PublisherTypeConstants.TheSuperHackers, GameType.Generals, SuperHackersConstants.GeneralsThemeColor)]
+    [InlineData(PublisherTypeConstants.LegacySuperHackers, GameType.ZeroHour, SuperHackersConstants.ZeroHourThemeColor)]
+    [InlineData(CommunityOutpostConstants.PublisherType, GameType.ZeroHour, CommunityOutpostConstants.ThemeColor)]
+    public void PublisherProfile_LegacyColor_UsesSameBrandColorInAllViews(string publisherType, GameType gameType, string brandColor)
     {
         var clientId = $"1.0.{publisherType}.gameclient.zh";
         var profile = new GameProfile
@@ -104,12 +107,12 @@ public sealed class ProfileLiveAccentTests : IDisposable
             Id = "branded",
             Name = "Zero Hour",
             ThemeColor = "#ABCDEF",
-            GameClient = new GameClient { Id = clientId, Name = "Client", PublisherType = publisherType, GameType = GameType.ZeroHour },
+            GameClient = new GameClient { Id = clientId, Name = "Client", PublisherType = publisherType, GameType = gameType },
         };
         var package = new SharedGameProfilePackage
         {
             SchemaVersion = 1,
-            Profile = new SharedProfileMetadata { Name = profile.Name, ThemeColor = profile.ThemeColor, GameClientManifestId = clientId },
+            Profile = new SharedProfileMetadata { Name = profile.Name, ThemeColor = profile.ThemeColor, GameType = gameType, GameClientManifestId = clientId },
             RequiredManifests = [],
         };
         var inspection = new SharedProfileInspectionResult

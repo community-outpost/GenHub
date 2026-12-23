@@ -258,6 +258,7 @@ public sealed partial class ImportProfileInspectionViewModel(
                     Id = metadata.GameClientManifestId,
                     Name = clientManifest?.DisplayName ?? string.Empty,
                     PublisherType = clientManifest?.PublisherType,
+                    GameType = metadata.GameType,
                 },
             EnabledContentIds = [.. result.Manifests.Select(m => m.ManifestId)],
         };

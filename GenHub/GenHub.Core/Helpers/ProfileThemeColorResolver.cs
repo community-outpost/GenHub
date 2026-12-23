@@ -1,5 +1,6 @@
 using GenHub.Core.Constants;
 using GenHub.Core.Extensions;
+using GenHub.Core.Models.Enums;
 using GenHub.Core.Models.GameProfile;
 using GenHub.Core.Models.Theming;
 
@@ -85,7 +86,7 @@ public static class ProfileThemeColorResolver
         }
 
         var client = profile.GameClient;
-        var clientColor = GetPublisherColor(client?.PublisherType) ?? GetManifestPublisherColor(client?.Id);
+        var clientColor = GetPublisherColor(client?.PublisherType, client?.GameType) ?? GetManifestPublisherColor(client?.Id, client?.GameType);
         if (client?.IsPublisherClient == true)
         {
             return clientColor;
@@ -100,19 +101,23 @@ public static class ProfileThemeColorResolver
                 : null);
     }
 
-    private static string? GetEnabledContentColor(GameProfile profile, string manifestSegment) =>
-        GetManifestPublisherColor(profile.EnabledContentIds?
-            .FirstOrDefault(id => id.Contains(manifestSegment, StringComparison.OrdinalIgnoreCase)));
-
-    private static string? GetManifestPublisherColor(string? manifestId)
+    private static string? GetEnabledContentColor(GameProfile profile, string manifestSegment)
     {
-        var segments = manifestId?.Split(ManifestConstants.ManifestIdSegmentSeparator);
-        return segments is { Length: >= 4 } ? GetPublisherColor(segments[2]) : null;
+        var manifestId = profile.EnabledContentIds?
+            .FirstOrDefault(id => id.Contains(manifestSegment, StringComparison.OrdinalIgnoreCase));
+        return GetManifestPublisherColor(manifestId, profile.GameClient?.GameType);
     }
 
-    private static string? GetPublisherColor(string? publisher) => publisher?.ToLowerInvariant() switch
+    private static string? GetManifestPublisherColor(string? manifestId, GameType? gameType)
     {
-        PublisherTypeConstants.TheSuperHackers => SuperHackersConstants.ZeroHourThemeColor,
+        var segments = manifestId?.Split(ManifestConstants.ManifestIdSegmentSeparator);
+        return segments is { Length: >= 4 } ? GetPublisherColor(segments[2], gameType) : null;
+    }
+
+    private static string? GetPublisherColor(string? publisher, GameType? gameType) => publisher?.ToLowerInvariant() switch
+    {
+        PublisherTypeConstants.TheSuperHackers or PublisherTypeConstants.LegacySuperHackers =>
+            gameType == GameType.Generals ? SuperHackersConstants.GeneralsThemeColor : SuperHackersConstants.ZeroHourThemeColor,
         PublisherTypeConstants.GeneralsOnline => GeneralsOnlineConstants.ThemeColor,
         CommunityOutpostConstants.PublisherType => CommunityOutpostConstants.ThemeColor,
         _ => null,

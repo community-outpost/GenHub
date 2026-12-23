@@ -1043,26 +1043,22 @@ public partial class GameProfileItemViewModel : ViewModelBase
             !IsDefaultUsaCover(CoverPath) &&
             !string.Equals(CoverPath, CommunityOutpostConstants.CoverSource, StringComparison.OrdinalIgnoreCase);
 
+        if (hasCustomCover)
+        {
+            return;
+        }
+
         if (publisherSegment == PublisherTypeConstants.TheSuperHackers)
         {
-            if (!hasCustomCover)
-            {
-                CoverImagePath = SuperHackersConstants.ZeroHourCoverSource;
-            }
+            CoverImagePath = SuperHackersConstants.ZeroHourCoverSource;
         }
         else if (publisherSegment == PublisherTypeConstants.GeneralsOnline)
         {
-            if (!hasCustomCover)
-            {
-                CoverImagePath = GeneralsOnlineConstants.CoverSource;
-            }
+            CoverImagePath = GeneralsOnlineConstants.CoverSource;
         }
         else if (publisherSegment == CommunityOutpostConstants.PublisherType)
         {
-            if (!hasCustomCover)
-            {
-                CoverImagePath = CommunityOutpostConstants.CoverSource;
-            }
+            CoverImagePath = CommunityOutpostConstants.CoverSource;
         }
     }
 
