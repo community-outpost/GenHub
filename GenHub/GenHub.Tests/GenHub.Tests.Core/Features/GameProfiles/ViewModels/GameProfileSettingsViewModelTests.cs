@@ -715,7 +715,7 @@ public class GameProfileSettingsViewModelTests
         await vm.InitializeForProfileAsync(profileId);
 
         Assert.Equal("My Tournament Config", vm.Name);
-        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
+        Assert.Equal(GeneralsOnlineConstants.ThemeColor, vm.ColorValue);
         Assert.Equal(@"C:\Custom\my-icon.ico", vm.IconPath);
         Assert.Equal(@"C:\Custom\my-cover.jpg", vm.CoverPath);
 
@@ -742,11 +742,15 @@ public class GameProfileSettingsViewModelTests
     }
 
     /// <summary>
-    /// Verifies that saving an unrelated edit keeps the stored custom color instead of the displayed accent.
+    /// Verifies that saving an unrelated edit keeps the stored custom color instead of the displayed color.
     /// </summary>
+    /// <param name="publisherType">The publisher type of the game client, or null for no client.</param>
+    /// <param name="brandColor">The brand color the editor shows, or null for the accent.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
-    [Fact]
-    public async Task SaveCommand_ForExistingProfile_PreservesStoredCustomColorAsync()
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(PublisherTypeConstants.GeneralsOnline, GeneralsOnlineConstants.ThemeColor)]
+    public async Task SaveCommand_ForExistingProfile_PreservesStoredCustomColorAsync(string? publisherType, string? brandColor)
     {
         var mockProfileManager = new Mock<IGameProfileManager>();
         var mockContentLoader = new Mock<IProfileContentLoader>();
@@ -759,6 +763,9 @@ public class GameProfileSettingsViewModelTests
             Id = profileId,
             Name = "My Profile",
             ThemeColor = storedColor,
+            GameClient = publisherType == null
+                ? null
+                : new GameClient { Id = $"1.0.{publisherType}.gameclient.zh", Name = "Client", PublisherType = publisherType, GameType = GameType.ZeroHour },
         };
 
         mockProfileManager
@@ -796,7 +803,7 @@ public class GameProfileSettingsViewModelTests
             NullLogger<GameSettingsViewModel>.Instance);
 
         await vm.InitializeForProfileAsync(profileId);
-        Assert.Equal(ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
+        Assert.Equal(brandColor ?? ThemeConstants.DefaultTheme.PrimaryHex, vm.ColorValue);
 
         vm.SelectedGameInstallation = new GenHub.Features.GameProfiles.ViewModels.ContentDisplayItem
         {

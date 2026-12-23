@@ -274,7 +274,8 @@ public partial class GameProfileSettingsViewModel
         _originalProfile = profile;
         Name = profile.Name;
         Description = profile.Description ?? string.Empty;
-        ColorValue = ProfileThemeColorResolver.Resolve(profile.ThemeColor, ProfileAccentColor.Current);
+        ColorValue = ProfileThemeColorResolver.Resolve(profile, ProfileAccentColor.Current);
+        _loadedColorValue = ColorValue;
         var profileGameType = profile.GameClient?.GameType ?? Core.Models.Enums.GameType.ZeroHour;
         IconPath = NormalizeResourcePath(profile.IconPath, GetDefaultIconResource(profileGameType));
         CoverPath = NormalizeResourcePath(profile.CoverPath, GetDefaultCoverResource(profileGameType));

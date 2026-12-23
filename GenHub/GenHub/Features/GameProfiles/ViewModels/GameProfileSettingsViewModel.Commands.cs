@@ -1099,11 +1099,13 @@ public partial class GameProfileSettingsViewModel
         return updateRequest;
     }
 
-    /// <summary>Keeps a stored custom color, which the editor displays as the accent, unless branding chose a brand color.</summary>
+    /// <summary>Keeps a stored custom color, which the editor displays as the publisher or accent color, unless branding chose another brand color.</summary>
     private string? ResolveThemeColorToPersist()
     {
         var storedColor = _originalProfile?.ThemeColor;
-        if (ProfileThemeColorResolver.IsBrandColor(ColorValue) ||
+        var brandColorChanged = ProfileThemeColorResolver.IsBrandColor(ColorValue) &&
+            !string.Equals(ColorValue, _loadedColorValue, StringComparison.OrdinalIgnoreCase);
+        if (brandColorChanged ||
             string.IsNullOrWhiteSpace(storedColor) ||
             ProfileThemeColorResolver.IsBrandColor(storedColor))
         {
